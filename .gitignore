@@ -55,6 +55,7 @@ gorgonoid/*
 papel.pdf
 plan.md
 papel/fig/*
+gonogo/ref/*
 
 # Machine-specific environment snapshot
 environment.json

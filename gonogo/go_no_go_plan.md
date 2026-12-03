@@ -1,5 +1,16 @@
 # Go/No-Go Plan: World Models with Weak, Confounded, Partially Grounded Action Labels
 
+*Revision 17 (30 Nov 2026). User decisions (Section 3, "Revision 17"):*
+- *A collapse criterion for every baseline (invalid fits are listed and excluded).*
+- *Baseline 2 rerun with decoupled AdamW (C2 entry), the Adam run superseded.*
+- *Baseline 1 AdamW as a sensitivity run excluded from C2.*
+- *The figure: no legend, no C2 lines, a band for the real driver's γ range (0.88–2.30, by odds ratio).*
+
+*Revision 16 (30 Nov 2026). Baseline 2, AD-JEPA action-mean centering trained in (Section 3, "Revision 16"):*
+- *Eq. (1) of li2026dueling with the fallback multi-label reading (K = 64 per-state draws from the batch).*
+- *Baseline 1's objective; no CRT.*
+- *b and the latent sweep, then a comparison table and figure.*
+
 *Revision 15 (12 Nov 2026). Recording only (Section 3, "Revision 15"):*
 - *C2 on b: GO is excluded; Partial vs NO-GO is undetermined with one baseline (0.201 vs 0.2); the rule is unchanged.*
 - *Interpretation: no confounding-specific failure at the real strength on b.*
@@ -1264,6 +1275,191 @@ Per-feature readout on Δb, the validation readout. It is the standardized effec
 **3. Risk on the unobserved patient vector p.** The correction (risk on the observed state) is kept for G and U codes. The p-driven version is retained as an exploratory stress scenario, **"patient-substrate confounding"**: reported, never used for C2. Its first results are the invalid run of revision 10 (`outputs/part2/latent/*invalid_risk_on_p*`).
 
 **4. Failure table.** The anchors did not remove K21's false grounding; only the margin did (text corrected above).
+
+### Revision 17 (30 Nov 2026): user decisions, recorded before any new baseline-2 result
+
+**1. Collapse criterion, applied to every baseline from now on.**
+- **A fit is invalid if** ‖θ_f‖ < 1e-4 · ‖θ_g‖, **or if** every flip score of the fit is exactly 0.
+  - ‖θ_f‖ is the L2 norm over all parameters (weights and biases) of the action head f = Proj_ω + Dyn_φ.
+  - ‖θ_g‖ is the same norm for the action-free head g.
+  - Baselines without an action-free head (baseline 1) have only the second clause.
+- **Invalid fits are listed and excluded, never scored.** A fit is one (draw, γ, seed); its codes do not enter any rate, threshold or AUROC.
+- The number of invalid fits is reported per configuration: per (environment, γ), and per (draw, γ) in the row files.
+- **Retroactively:** baseline 1's C2 runs have no invalid fit under the applicable clause (0 of 168 fits with all flip scores 0), so its C2 entry is unaffected. The superseded Adam run of baseline 2 had 30 of 48 invalid fits on b by the second clause (revision 16 results).
+
+**2. Baseline 2 is rerun with decoupled AdamW**, the optimizer of li2026dueling (App. A).
+- **Optimizer:** `torch.optim.AdamW(lr = 1e-3, weight_decay = 1e-4)`: the same lr, and the same weight-decay value, applied decoupled (θ ← θ − lr · wd · θ per step, outside the adaptive normalization). Everything else is revision 16: 12 epochs, 3 seeds, K = 64, the same data.
+- **Environments:** b at γ_mix 0 and 1, and the latent sweep at all γ.
+- **Output:** `outputs/part2/baseline2_adamw/`. Every fit saves ‖θ_f‖ and ‖θ_g‖.
+- **The Adam version** (`outputs/part2/baseline2/`) stays on record as superseded, with its collapse diagnosis (revision 16 results).
+- **Baseline 2's C2 entry** is the AdamW run on b at γ_mix = 1, read with the rule as written over its valid fits.
+
+**3. Baseline 1 keeps its pre-declared optimizer (Adam) for C2;** its C2 entry stays 0.201.
+- **Sensitivity rerun with AdamW** on b and in the latent sweep (the same settings as item 2), labelled **excluded from C2** (`outputs/part2/baseline1_adamw/`).
+- Observed fits only (3 seeds, no CRT, since the CRT is not part of any C2 metric now), with the second clause of the criterion.
+
+**4. Comparison figure.**
+- The legend is dropped; the end labels suffice. The C2 reference lines are removed, leaving neutral gridlines only. The oracle stays. Baseline 2 is the AdamW run.
+- **Shaded band: the latent γ range equivalent to the real MIMIC driver.** It is matched on the strength of the label–driver association, the quantity γ sets in the latent environment: γ = ln(odds ratio of a UC onset when the next stay is ED-only).
+  - **Lower end: ln 2.4 = 0.88.** 2.4 is the measured onset odds ratio of a real code, I48, into ED-only stays (§1.1; revision 10 e).
+  - **Upper end: ln 10 = 2.30.** 10 is the odds ratio of the semi-synthetic real-driver setting (γ_mix = 1). At that γ, 81% of a UC code's onsets fall in the context, the same share as measured in the semi-synthetic sweep (revision 12 result 3).
+- **The caption also states** that the latent environment has no z, so at equal association it is at least as confounded after adjustment as b is: on b, z absorbs part of the driver.
+  - **Effective-confounding check (descriptive):** the Part 1 estimator's mean spurious T on UC codes is −0.012 [−0.025, 0.000] on b at γ_mix = 1. In the latent environment it is ≈ 0 for every γ ≤ 2 and 0.12 at γ = 4.
+  - By that reading, b corresponds to latent γ ≤ 2, consistent with the band.
+
+**Revision 17, results** (30 Nov 2026; `outputs/part2/compare/{table.md, uc_vs_gamma.png, invalid_fits.csv}`; `outputs/part2/baseline2_adamw/summary.md`; `outputs/part2/baseline1_adamw/summary.md`).
+
+**1. Invalid fits: none.** 0 of 336 AdamW fits are invalid (baseline 2: 0/48 on b and 0/120 latent; baseline 1 sensitivity: the same). Baseline 1's C2 runs: 0/48 and 0/120. With decoupled weight decay, the action head no longer collapses.
+
+**2. Baseline 2 (decoupled AdamW; the C2 entry).**
+
+| Environment | γ | UC false grounding [draw-bootstrap 95%] | U floor | G-vs-U AUROC | GC bias |
+|---|---|---|---|---|---|
+| b | 0 | 0.090 [0.035, 0.160] | 0.146 | 0.866 | 0.58 |
+| b | **1** | **0.194** [0.104, 0.292] (28 of 144) | 0.118 | 0.875 | 0.63 |
+| latent | 0 / 0.5 / 1 / 2 / 4 | 0.056 / 0.083 / 0.174 / 0.083 / 0.597 | 0.007–0.090 | 0.92–0.94 | 0.88–0.95 |
+
+- In the latent sweep, false grounding first exceeds 0.2 and 0.5 only at γ = 4, above the real-driver band (0.88–2.30).
+
+**3. C2 on b, the rule as written: NO-GO.**
+- Baseline 2's UC false grounding at γ_mix = 1 is 0.194 ≤ 0.2, so "at least one non-oracle baseline keeps false grounding on UC ≤ 0.2 at γ_mix = 1". Baseline 1's C2 entry is 0.201.
+- **The margin is one code:** 28 of 144, with the bound at 28.8. The draw-bootstrap interval [0.10, 0.29] spans the bound, as baseline 1's did.
+- **Per 3.5, the NO-GO reading:** existing tools handle the real confounding. The latent sweep fails at larger γ (baseline 2 from γ = 4; baseline 1 from γ = 2; the Part 1 estimator from γ = 4), so "the problem exists in principle but not at the strength observed in MIMIC".
+- **Descriptive context, not part of the rule.**
+  - The baseline-1 AdamW sensitivity run, excluded from C2, also lies below the bound on b at γ_mix = 1 (0.160 [0.090, 0.222]).
+  - Both baselines' γ_mix = 0 floors are close to their γ_mix = 1 rates: baseline 2 0.090 → 0.194; baseline 1 Adam 0.222 → 0.201; baseline 1 AdamW 0.132 → 0.160.
+  - The GC effects are attenuated (0.58–0.63), not inflated.
+  - So at the real driver strength on b, neither baseline shows a confounding-specific failure beyond its own floor. Baseline 2's excess is the largest (+0.10, inside the interval).
+
+**4. The revision-16 expected pattern, with the AdamW run.**
+- **Better G-vs-U separation than baseline 1 at γ = 0:** in the latent environment, yes (0.940 vs 0.862); on b, no (0.866 vs 0.875).
+- **Failure at high γ:** yes, at γ = 4 (0.597).
+- **But the optimizer-matched comparison** (baseline 1 with AdamW: latent AUROC 0.943; γ = 4 rate 0.764) attributes the separation gain to the optimizer, not to the centering.
+  - Centering, against the same optimizer, lowers false grounding at γ = 4 (0.60 vs 0.76) and not on b (0.19 vs 0.16).
+  - In the latent environment the actions are the labels only, so centering has little common-mode variation to remove (Prop. 1).
+
+**5. Figure** (`uc_vs_gamma.png`, revision 17 layout).
+- Baselines 1 (Adam, C2) and 2 (AdamW), the Part 1 estimator and the oracle.
+- Inside the real-driver band (γ 0.88–2.30): baseline 1 rises from 0.14 at γ = 1 to 0.40 at γ = 2; baseline 2 stays at 0.08–0.17; the Part 1 estimator and the oracle stay ≤ 0.04.
+- The caption states the matching and the no-z caveat.
+
+### Revision 16 (30 Nov 2026): baseline 2 (AD-JEPA action-mean centering), recorded before any baseline-2 result
+
+**Source.** `li2026dueling`: Li, Fei, Zhou and Hayashi, "Dueling World Models: Advantage-Style Action Channels for Common-Mode Distractor Rejection", arXiv:2608.06706 (`gonogo/ref/adjepa.pdf`; text extracted with PyMuPDF).
+
+**(a) What the paper specifies, with section and equation numbers.**
+- **The centering operation (§3.2, Eq. 1).** ẑ_{t+1} = B(z_t) + [Δ(z_t, a_t) − Δ̄(z_t)], with Δ̄(z) = E_{a′∼ν}[Δ(z, a′)].
+  - **What is subtracted:** the *state-conditional* mean of the action-offset head Δ over a proposal ν of actions. u(z, a) = Δ(z, a) − Δ̄(z) is the effective action channel.
+  - B is the passive head: the scene's evolution "with the action marginalized out".
+  - The conditioning of Δ̄ on z is "load-bearing". A global mean fails (§3.2; App. G.1; Table 3, control "glob.").
+- **The mean over which actions (§3.2, "Estimating the action mean"; App. A).**
+  - **Discrete actions:** ν is uniform, and the mean is the exact enumeration over all |A| actions at every step.
+  - **Continuous actions:** a Monte-Carlo mean over **K = 16** candidates per state: the executed action (index 0), 7 actions resampled from the replay buffer, and 8 Gaussian perturbations of the executed action (sd 0.3 of the half-range, clipped).
+  - **Exactness (Prop. 2; §3.4, App. B).** The cancellation is exact for any K. The sampling error is an action-independent shift that cancels in every action-differential comparison: u(z, a) − u(z, a′) = Δ(z, a) − Δ(z, a′).
+  - **Self-inclusion (App. B).** It attenuates the executed action's channel by (1 − 1/K).
+- **Multi-dimensional and multi-label actions.**
+  - Multi-dimensional *continuous* actions are covered by the sampled mean (DMC, 1–6 action dimensions; App. A, Table 1).
+  - **Multi-label binary action vectors are not addressed anywhere in the paper**, so **the fallback reading of this revision is used:**
+    - ŷ(x, a) = g(x) + [f(x, a) − E_{a′}[f(x, a′)]], where g is an action-free head and f is the baseline-1 architecture (Proj_ω + Dyn_φ). E_{a′} is the mean over **K = 64** action vectors drawn from the empirical action distribution of the batch.
+    - **Operationalization:** for each state of a minibatch, 64 whole action vectors (real codes plus injected labels) are drawn uniformly with replacement from that minibatch's own action vectors. This is the analogue of the paper's replay-buffer resamples.
+    - The executed action is not pinned as a candidate; it enters only by chance. There is no Gaussian perturbation, which is undefined for binary actions.
+- **Training, inference, or both.**
+  - **Trained in:** the centering is part of the parameterization, "centered at every forward pass" (§3.2).
+  - **Post hoc:** the paper also forms it at inference on frozen predictors: u_P(z, a) = P(z, a) − mean_{a′} P(z, a′) (§3.2, §4.4).
+- **Loss terms that come with it (§3.3, Eq. 2).** L = L_pred + λ_act L_act + λ_off L_off + λ_reg L_reg (+ λ_gate L_gate):
+  - L_pred = 2 − 2 cos(ẑ, sg[z̃]) against an EMA target;
+  - L_act: InfoNCE over the K counterfactual predictions (λ 0.1, temperature 0.1);
+  - L_off: the squared norm of the executed action's effective offset (λ 1e-4);
+  - L_reg: VICReg on the online embeddings (λ 0.1);
+  - the gate variant is a negative result (App. F).
+  - The paper states the centering itself needs no auxiliary objective (§3.4, third remark).
+- **Hyperparameters:** K (16 in the paper; 64 here) and the proposal ν. App. B's K-sweep plateaus by K ≈ 16.
+- **The equation implemented: Eq. (1) of §3.2**, with B = g, Δ = f, ν = the minibatch's empirical action distribution, sampled per state as in Prop. 2:
+  ŷ(x, a) = g(x) + [f(x, a) − (1/K) Σ_{k=1..K} f(x, a′_k)].
+- **Choices of this implementation.**
+  - **Objective:** baseline 1's, as (c) requires: MSE on the standardized Δb. L_pred's cosine/EMA form and L_reg do not apply to a frozen representation. L_act and L_off are not used; in the paper they are shared by every rung of the variant ladder, so the centered-vs-noncentered rung isolates the parameterization, as baseline 2 vs baseline 1 does here.
+  - **g** has Dyn_φ's layout without the action input: Linear(state → 256), ReLU, one residual block (256), Linear(256 → dim). The paper's B is a two-hidden-layer, width-256 SiLU MLP (App. A).
+  - **Score:** the flip readout. δ_c = ŷ(x, a_c = 1) − ŷ(x, a_c = 0) = f(x, a_c = 1) − f(x, a_c = 0), because g and the per-state centering term cancel (Prop. 2(ii)). S_c = δ_c′ M δ_c, as for baseline 1.
+- **K and cost.** K = 64 may be lowered to 32 or 16 only for cost, and only by a note in this revision before any baseline-2 result exists. Timing-run scores are discarded unread and are not used to choose K.
+
+**(b) Post-hoc centering is not run as a baseline.**
+- By Prop. 2(ii) it leaves the flip score unchanged, so it equals baseline 1.
+- **Check, once:** retrain baseline 1's observed fit on one draw (b, draw 0, γ_mix = 1, seed 1, baseline 1's exact procedure). Compute S_c without and with post-hoc centering (K = 64 per state, drawn from the empirical action distribution), compare them, and compare with baseline 1's saved S_obs.
+
+**(c) Everything else is identical to baseline 1.**
+- **Inputs:** state [b_t, z without setting(t+1)]; actions = the real codes of A (±1, 182 columns) plus the injected labels.
+- **Target:** Δb, standardized.
+- **Training:** 12 epochs, Adam (lr 1e-3, weight decay 1e-4, batch 1,024).
+- **Seeds:** baseline 1's observed-fit initializations and minibatch orders, plus a separate stream for the centering draws.
+- **Score:** the flip score S_c in the Ledoit–Wolf metric.
+- **Data:** the same saved label draws and the same joint datasets. On b: the rev-12 sweep labels with the seed-1214 noise of `baseline1.b_dataset`. In the latent environment: `latent_sweep.generate`.
+
+**(d) Metrics.**
+- The primary C2 metric (oracle F1 threshold), the G-vs-U AUROC, the GC effect bias and the U-code floor.
+- **No CRT for baseline 2.** Baseline 1's joint-redraw CRT proved uncalibrated (revisions 14–15), and a per-code CRT costs 21× the fits.
+
+**(e) C2.**
+- Baseline 2's UC rate at γ_mix = 1 on b enters the C2 rule as written, next to baseline 1's:
+  - NO-GO if either is ≤ 0.2;
+  - Partial if the best of them lies in (0.2, 0.5);
+  - GO stays excluded by baseline 1.
+- The γ_mix = 0 floor is reported beside it, descriptively.
+
+**Steps.**
+1. **b:** γ_mix 1 and 0, 8 draws × 3 seeds.
+2. **Latent:** γ 0, 0.5, 1, 2, 4, 8 draws × 3 seeds. Where UC false grounding first exceeds 0.2 and 0.5, next to baseline 1, the Part 1 estimator and the oracle.
+3. **One table and one figure** (UC false grounding vs γ, one curve per method, the oracle included) under `outputs/part2/`, with a short reading.
+- **Cost rule.** One configuration (1 draw × 1 seed) is timed in each environment first. If the projected total exceeds 90 min, the full run is not started; `gorgonoid/baseline2.sbatch` is written instead.
+- **Expected pattern (an expectation, not a decision).** Better G-vs-U separation than baseline 1 at γ = 0, and failure on UC codes at high γ, since centering cannot remove action-correlated variation (the paper's stated boundary, §5.1). Whatever is observed is reported. If baseline 2 does not fail at high γ, the implementation is checked before any interpretation.
+- Baselines 3–6 are not run.
+- **Timing** (`outputs/part2/baseline2/timing_K64.json`; scores discarded unread).
+  - One seed takes 4.1 s on b and 3.0 s in the latent environment.
+  - A configuration (dataset plus 3 seeds) takes 14.6 s and 9.2 s; b's setup takes 9.5 s.
+  - **Projected total: 10.2 min**, far under 90, so **K stays 64** and the full run is done in this session. No sbatch is needed.
+  - Code: `gonogo/part2/baseline2.py`.
+
+**Revision 16, results** (30 Nov 2026; `outputs/part2/baseline2/`, `outputs/part2/compare/{table.md, uc_vs_gamma.png}`; code `gonogo/part2/compare_methods.py`).
+
+**1. Post-hoc check (b) passes** (`posthoc_check.json`; b, draw 0, γ_mix = 1, seed 1).
+- Post-hoc centering against the raw flip of the same trained baseline-1 fit: max |ΔS| = 9e-8 (relative 3e-7). They are identical up to float error, as Prop. 2(ii) implies.
+- **Side result: baseline 1 is not bit-reproducible.** The retrained fit differs from the saved baseline-1 run by at most 0.012 (absolute). That is inside baseline 1's own seed-to-seed spread on the same file (0.06–0.09 absolute, correlation 0.99). The cause is GPU nondeterminism (one head alone vs batched with 500 null heads), not the method.
+
+**2. The latent sweep is valid: 0 of 120 fits collapsed.**
+
+| γ | 0 | 0.5 | 1 | 2 | 4 | First γ > 0.2 / > 0.5 | AUROC γ = 0 | U floor γ = 0 | GC bias |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline 2 | 0.118 | 0.076 | 0.153 | 0.326 | 0.917 | 2 / 4 | 0.867 | 0.125 | 0.77–0.81 |
+| Baseline 1 | 0.097 | 0.097 | 0.139 | 0.396 | 0.924 | 2 / 4 | 0.862 | 0.090 | 0.75–0.80 |
+| Part 1 estimator | 0.021 | 0.021 | 0 | 0.042 | 0.396 | 4 / never | 0.997 | 0.021 | 0.92–1.04 |
+| Oracle | 0.021 | 0 | 0 | 0.042 | 0.021 | never / never | 0.997 | 0.021 | 0.81–0.99 |
+
+- **Reading against the expected pattern.**
+  - **Failure at high γ: observed.** Baseline 2 passes 0.2 at γ = 2 and 0.5 at γ = 4, exactly like baseline 1. This is the paper's stated boundary (§5.1): the hidden context reaches the labels themselves, so it is action-correlated and passes through centering.
+  - **Better G-vs-U separation at γ = 0: not observed** (0.867 vs 0.862; U floor 0.125 vs 0.090).
+  - **Interpretation.** In the latent environment the actions are the injected labels only, so there is no common-mode action variation for centering to remove. By Prop. 1 it then changes the flip readout little, and baseline 2 ≈ baseline 1.
+
+**3. b: NOT INTERPRETABLE as run. 30 of 48 fits collapsed** (13 of 24 at γ_mix = 0, 17 of 24 at γ_mix = 1).
+- **What collapse looks like.** In a collapsed fit the action head f decays to ~1e-6 (output-layer norm 1.4e-6), and every flip score is exactly 0.
+  - With all scores tied at 0, the F1 threshold is 0 and every code counts as "above" it. That alone produces the as-run figures: UC 0.646 / 0.799 (γ_mix 0 / 1), U floor 0.618, AUROC 0.648 / 0.595, GC bias 0.00.
+- **Cause (implementation check; the expected pattern was not met on b, so the implementation was checked first).** The cause is baseline 1's optimizer, which (c) prescribed: Adam with *coupled* L2 weight decay 1e-4 and lr 1e-3.
+  - Once g carries the state's prediction, f's data gradient is small. Adam's normalized decay term then shrinks f's weights by about lr per step, to zero.
+  - On the same collapsed seeds, Adam without weight decay and decoupled AdamW (the same 1e-4) both keep f alive: output-layer norm ≈ 6.7, GC bias 0.56–0.63, near baseline 1's 0.57–0.62 (`diagnose_collapse_optimizer.json`).
+  - The centering code itself is consistent: on a seed that does not collapse, K = 256, removing the real codes and the noncentered rung g + f all give live flip scores (`diagnose_b_draw0_g1.json`).
+  - No baseline-1 fit collapsed (0 of 168); f is its only head.
+- **Post hoc, descriptive only: non-collapsed fits** (11 of 24 and 7 of 24 fits).
+
+| γ_mix | UC false grounding | U floor | G-vs-U AUROC | GC bias |
+|---|---|---|---|---|
+| 0 | 0.227 | 0.167 | 0.823 | 0.45 |
+| 1 | 0.310 | 0.214 | 0.825 | 0.36 |
+
+**4. C2 on b, the rule as written (e).**
+- Baseline 2's as-run UC false grounding at γ_mix = 1 is 0.799, so it does not trigger NO-GO.
+- The best non-oracle baseline is still baseline 1 at 0.201. So the rule reads **Partial** unless a later baseline reaches ≤ 0.2 (NO-GO); **GO stays excluded.**
+- **Baseline 2's b entry is not a valid measurement** (collapsed fits), so C2 on b effectively still rests on baseline 1. The post-hoc non-collapsed value, 0.310, would not trigger NO-GO either.
+- **γ_mix = 0 floor beside it:** 0.646 as run; 0.227 post hoc for non-collapsed fits (baseline 1: 0.222).
+
+**5. Decision for the user (a revision-17 matter).** Rerun baseline 2 with decoupled AdamW (same lr and weight decay), the minimal change that removes the collapse; the paper itself trains with AdamW (App. A). Both environments together take about 10 min. Alternatively, keep the as-run result as the record.
 
 ### Revision 15 (12 Nov 2026): user decisions, recording only (nothing run)
 

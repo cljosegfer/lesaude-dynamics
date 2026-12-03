@@ -86,14 +86,14 @@ def forward(P, xs, aR, lab):
     return torch.bmm(h, Vo) + do
 
 
-def train_heads(seeds, xs, aR, labs, Y, epochs, order_seed, chunk=256, verbose=False):
+def train_heads(seeds, xs, aR, labs, Y, epochs, order_seed, chunk=256, verbose=False, optim="adam"):
     """Trains len(seeds) heads; labs (K, n, a_lab) float16 on DEV (head k sees labs[k]). Returns params per chunk."""
     n = xs.shape[0]
     out = []
     for c0 in range(0, len(seeds), chunk):
         sl = slice(c0, min(c0 + chunk, len(seeds)))
         P = init_params(seeds[sl], xs.shape[1], aR.shape[1], labs.shape[2], Y.shape[1])
-        opt = torch.optim.Adam(P, lr=LR, weight_decay=WD)
+        opt = (torch.optim.AdamW if optim == "adamw" else torch.optim.Adam)(P, lr=LR, weight_decay=WD)  # rev 17 option
         g = torch.Generator(device="cpu").manual_seed(int(order_seed))
         for ep in range(epochs):
             perm = torch.randperm(n, generator=g).to(DEV)
@@ -280,8 +280,12 @@ def score_rows(files, method="baseline1"):
         meta = json.loads(str(z["meta"]))
         kinds = np.array([m["kind"] for m in meta])
         for s in range(z["S_obs"].shape[0]):
-            So, Sn = z["S_obs"][s], z["S_null"][s]
-            p = (1 + (Sn >= So[None]).sum(0)) / (1 + Sn.shape[0])
+            So = z["S_obs"][s]
+            if "S_null" in z.files:                                   # baseline 2 has no CRT (plan revision 16)
+                Sn = z["S_null"][s]
+                p = (1 + (Sn >= So[None]).sum(0)) / (1 + Sn.shape[0])
+            else:
+                p = np.full(len(So), np.nan)
             thr = f1_threshold(So[kinds == "G"], So[kinds == "U"])
             auc = roc_auc_score(np.r_[np.ones((kinds == "G").sum()), np.zeros((kinds == "U").sum())],
                                 np.r_[So[kinds == "G"], So[kinds == "U"]])
