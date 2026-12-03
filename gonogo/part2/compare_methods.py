@@ -38,7 +38,26 @@ import baseline1 as b1  # noqa: E402
 P2 = ROOT / "outputs" / "part2"
 OUT = P2 / "compare"
 GAMMAS = (0.0, 0.5, 1.0, 2.0, 4.0)
-BAND = (float(np.log(2.4)), float(np.log(10.0)))          # revision 17, item 4
+BAND_REV17 = (float(np.log(2.4)), float(np.log(10.0)))    # revision 17, SUPERSEDED (misread "(2.4)", revision 18)
+
+
+def driver_band():
+    """Revision 18 band, SUPERSEDED by revision 19 (wrong scale: |ln OR| ignores direction, while the bias scales with
+    Δp, bounded by q for codes that avoid the context). Kept for the record."""
+    a = pd.read_csv(P2 / "compare" / "driver_band.csv")["abs_ln_OR"].values
+    q = np.percentile(a, [0, 25, 50, 75, 100])
+    return {"min": float(q[0]), "q1": float(q[1]), "median": float(q[2]), "q3": float(q[3]), "max": float(q[4]),
+            "n": int(len(a))}
+
+
+def driver_band_dp():
+    """Revision 19: latent γ with the same |Δp| (adjusted, plan 2.4 model) as each of the 25 real codes, and the
+    semi-synthetic driver's γ (outputs/part2/compare/driver_delta_p.json, gonogo/part2/driver_delta_p.py)."""
+    j = json.loads((P2 / "compare" / "driver_delta_p.json").read_text())
+    return {**j["summary"]["gamma_eq_adj"], "semi": j["semisynthetic_driver"]["gamma_eq"], "q": j["latent_q"],
+            "dp_semi": j["semisynthetic_driver"]["dp"]}
+
+
 FIG_METHODS = ("oracle", "part1", "baseline1", "baseline2")
 LABEL = {"oracle": "Oracle", "part1": "Part 1 estimator", "baseline1": "Baseline 1",
          "baseline2": "Baseline 2", "baseline1_adamw": "Baseline 1, AdamW"}
@@ -134,8 +153,15 @@ def figure(lat, path):
     fig, ax = plt.subplots(figsize=(7.6, 4.9), dpi=200)
     fig.patch.set_facecolor("white")
     ax.set_facecolor("white")
-    ax.axvspan(*BAND, color="#efefef", zorder=0, lw=0)
-    ax.text(sum(BAND) / 2, 1.035, "real-driver range", color=text2, fontsize=7.5, ha="center", va="bottom")
+    B = driver_band_dp()
+    ax.axvspan(B["min"], B["max"], color="#f4f4f4", zorder=0, lw=0)
+    ax.axvspan(B["q1"], B["q3"], color="#e3e3e3", zorder=0, lw=0)
+    ax.axvline(B["median"], color="#9c9c9c", lw=1, zorder=1)
+    ax.text(B["max"] + 0.04, 1.035, f"real codes (median γ {B['median']:.2f})", color=text2, fontsize=7.5, ha="left",
+            va="bottom")
+    ax.axvline(B["semi"], color="#9c9c9c", lw=1, zorder=1)
+    ax.text(B["semi"] + 0.04, 1.035, f"semi-synthetic driver (γ {B['semi']:.2f})", color=text2, fontsize=7.5, ha="left",
+            va="bottom")
     ends = []
     for m in FIG_METHODS:
         if m not in lat:
@@ -170,13 +196,18 @@ def figure(lat, path):
     ax.set_ylabel("UC false grounding\n(share above the oracle F1 threshold)", color=text, fontsize=9)
     ax.set_title("False grounding of confounded codes as confounding grows", color=text, fontsize=10.5, loc="left",
                  pad=14)
-    cap = ("Shaded: latent γ equivalent to the real MIMIC driver, matched on the odds ratio of a confounded onset when the "
-           "next stay is ED-only:\nγ = ln 2.4 (I48's measured onset odds ratio) to ln 10 (the semi-synthetic real-driver "
-           "setting, 81% of onsets in the context). The latent\nenvironment has no z, so at equal odds ratio it is at least "
-           "as confounded after adjustment as the real data. 8 draws per γ; baselines x 3 seeds\n(invalid fits excluded); "
-           "baseline 1 with Adam (its C2 entry), baseline 2 with decoupled AdamW; b-calibrated latent environment, 1x.")
+    cap = "\n".join([
+        f"Shaded: latent γ with the same |Δp| as each of {B['n']} real codes (5 positive controls, 9 ambiguous, 11 C1 controls),",
+        "Δp = P(ED-only next stay | onset) − P(ED-only next stay | no onset) among at-risk pairs, adjusted with the plan-2.4 model.",
+        f"Latent Δp(γ) = q·exp(γ)/(q·exp(γ) + 1 − q) − P(context | no onset), q = {B['q']:.2f}. Light = range "
+        f"{B['min']:.2f}–{B['max']:.2f}, dark = IQR {B['q1']:.2f}–{B['q3']:.2f}, line = median.",
+        "24 of 25 codes avoid the context, so their |Δp| is capped near its base rate (≈ 0.20). The second line marks the",
+        f"semi-synthetic driver (γ_mix = 1; Δp = {B['dp_semi']:+.2f}). The latent context is a binary additive shift of the "
+        "change (u ∈ {0, 1} adds β); no z.",
+        "8 draws per γ; baselines x 3 seeds (invalid fits excluded); baseline 1 with Adam (its C2 entry), baseline 2 with "
+        "decoupled AdamW; b-calibrated, 1x."])
     fig.text(0.01, 0.005, cap, color=text2, fontsize=6.6, va="bottom")
-    fig.tight_layout(rect=(0, 0.11, 1, 1))
+    fig.tight_layout(rect=(0, 0.16, 1, 1))
     fig.savefig(path, facecolor="white")
     plt.close(fig)
 
@@ -274,7 +305,11 @@ def main():
              "Part 1 and oracle on b come from the rev-12 single-code sweep (each code injected alone); the baselines on b "
              "use one multi-label dataset per draw (revision 14).",
              "Baseline 2 = decoupled AdamW (revision 17); its Adam run (revision 16) is superseded (30/48 collapsed fits on b).",
-             f"Latent γ equivalent to the real MIMIC driver (revision 17, by odds ratio): {BAND[0]:.2f}–{BAND[1]:.2f}.",
+             f"Real-driver strength (revision 19): latent γ with the same |Δp| as the 25 real codes, median "
+             f"{driver_band_dp()['median']:.2f}, IQR {driver_band_dp()['q1']:.2f}–{driver_band_dp()['q3']:.2f}, range "
+             f"{driver_band_dp()['min']:.2f}–{driver_band_dp()['max']:.2f}; semi-synthetic driver {driver_band_dp()['semi']:.2f} "
+             "(driver_delta_p.md). Superseded: revision 17's band (misread odds ratio) and revision 18's |ln OR| band "
+             "(wrong scale).",
              "First γ > level: smallest γ in the grid at which the UC rate exceeds the level ('never' = not in the grid)."]
     md = ["## UC false grounding and related metrics, all methods run so far (revision 17)", "",
           fmt.to_markdown(index=False), ""] + [f"- {n}" for n in notes]
@@ -287,7 +322,8 @@ def main():
     out = {"latent": {m: {str(g): v for g, v in d.items()} for m, d in lat.items()},
            "b": {m: {str(g): v for g, v in d.items()} for m, d in semi.items()},
            "begins": {m: {"0.2": begins(lat[m], 0.2), "0.5": begins(lat[m], 0.5)} for m in lat},
-           "invalid_fit_counts": counts, "c2_b": c2, "band": BAND}
+           "invalid_fit_counts": counts, "c2_b": c2, "band_rev19_dp": driver_band_dp(), "band_rev18_superseded": driver_band(),
+           "band_rev17_superseded": BAND_REV17}
     (OUT / "compare.json").write_text(json.dumps(out, indent=1, default=float))
     for key, d, note in (("baseline2", P2 / "baseline2_adamw",
                           "Revision 17: decoupled AdamW (lr 1e-3, weight decay 1e-4), 12 epochs, 3 seeds, K = 64; no CRT. "

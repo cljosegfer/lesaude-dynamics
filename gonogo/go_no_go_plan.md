@@ -1,5 +1,15 @@
 # Go/No-Go Plan: World Models with Weak, Confounded, Partially Grounded Action Labels
 
+*Revision 19 (3 Dec 2026). Report only (Section 3, "Revision 19"):*
+- *The real-driver band is matched on Δp: the real codes sit at latent γ median 0.80 (range 0.10–1.00); the semi-synthetic driver at 2.30.*
+- *The revision-17 band (misread) and the revision-18 band (wrong scale) are superseded.*
+- *C2 is unchanged.*
+
+*Revision 18 (3 Dec 2026). Check, report only (Section 3, "Revision 18"), SUPERSEDED by revision 19 (wrong scale):*
+- *Revision 17's band misread "(2.4)" (a section reference) as I48's odds ratio, which is 0.13. The band is superseded.*
+- *Recomputed: |ln OR| of onset into ED-only over 25 real codes, median 2.44, IQR 2.15–3.70, range 0.28–4.81. The figure is redrawn.*
+- *No C2 record changed.*
+
 *Revision 17 (30 Nov 2026). User decisions (Section 3, "Revision 17"):*
 - *A collapse criterion for every baseline (invalid fits are listed and excluded).*
 - *Baseline 2 rerun with decoupled AdamW (C2 entry), the Adam run superseded.*
@@ -1276,6 +1286,90 @@ Per-feature readout on Δb, the validation readout. It is the standardized effec
 
 **4. Failure table.** The anchors did not remove K21's false grounding; only the margin did (text corrected above).
 
+### Revision 19 (3 Dec 2026): real-driver band on the Δp scale (report only; no C2 record changed)
+
+**Why the scale changes.**
+- The bias of a UC code scales with Δp = P(context | onset) − P(context | no onset).
+- With the context in a share q of pairs, Δp is bounded by q for codes that avoid the context and by 1 − q for codes that seek it. Direction therefore matters, and |ln OR| (revision 18) is not a matching scale.
+
+**Method** (`gonogo/part2/driver_delta_p.py`; `outputs/part2/compare/driver_delta_p.{md,csv,json}`).
+- **Real codes:** the 25 codes of revision 18. At-risk pairs are between-episode pairs without the code at t; the context is an ED-only next stay. Two estimates:
+  - raw Δp, with the base rate of the at-risk pool;
+  - adjusted Δp, from the §2.4 model, refitted. For each pair, the setting shares π_s of the pool and the model's onset probabilities at the pair's covariates give, by Bayes, P(ED | onset, x) and P(ED | no onset, x). These are averaged over onset pairs and over non-onset pairs.
+- **Latent environment:** UC onsets with weights exp(α score + γ u), u ~ Bernoulli(q) independent of x. Hence P(u | onset) = q e^γ/(q e^γ + 1 − q) and P(u | no onset) = (q − f P(u | onset))/(1 − f), with f the UC onset fraction.
+- **Mapping:** γ_eq solves Δp_latent(γ) = |Δp|.
+
+**Latent Δp(γ)** (q = 0.303, f = 0.0072):
+
+| γ | 0 | 0.5 | 1 | 2 | 4 |
+|---|---|---|---|---|---|
+| Δp, formula | 0.000 | 0.115 | 0.240 | 0.463 | 0.662 |
+| Δp, generator (8 draws × 6 UC) | 0.000 | 0.118 | 0.241 | 0.463 | 0.663 |
+
+The formula matches the generator to within 0.003.
+
+**Real codes** (base rate of the at-risk pool 0.195–0.228; Δp adjusted, raw in brackets; equivalent γ from the adjusted Δp):
+
+| Role | Code: Δp_adj [raw] → γ_eq |
+|---|---|
+| Positive controls | I44 −0.193 [−0.195] → 0.81; I45 −0.190 [−0.193] → 0.80; I47 −0.174 [−0.177] → 0.74; I48 −0.181 [−0.184] → 0.77; I49 −0.168 [−0.172] → 0.71 |
+| Ambiguous | I10 −0.041 [−0.021] → 0.19; I12 −0.210 → 0.88; I25 −0.216 → 0.91; I27 −0.206 → 0.86; I50 −0.241 → 1.00; I69 −0.197 → 0.83; I73 −0.198 → 0.83; I85 −0.195 → 0.82; I95 −0.191 → 0.80 |
+| C1 controls | G43 −0.172 [−0.142] → 0.73; J06 +0.022 [+0.071] → 0.10; K21 −0.229 → 0.96; K22 −0.191 → 0.80; K29 −0.167 → 0.71; K57 −0.179 → 0.76; K59 −0.183 → 0.77; K64 −0.168 → 0.71; K80 −0.156 → 0.67; N40 −0.203 → 0.85; Z96 −0.197 → 0.83 |
+
+**Equivalent latent γ.**
+- **From the adjusted Δp: median 0.80, IQR 0.73–0.83, range 0.10–1.00.** From the raw Δp: median 0.81, IQR 0.73–0.84, range 0.10–1.01.
+- **24 of 25 codes avoid the context:** P(ED | onset) is 0.000–0.054 against base rates of about 0.20, so their |Δp| sits near its cap, the base rate.
+- **Sensitivity (descriptive):** rescaling each avoiding code's |Δp| to the latent q (the share of its own maximum it reaches) gives median 1.19, range 0.10–1.25. γ = 1.25 is the latent ceiling for a fully avoiding code.
+- **Semi-synthetic driver (OR 10, γ_mix = 1):** Δp = +0.513 on its pool (base rate 0.303; 48 UC codes), so **γ_eq = 2.30**. It seeks the context, at more than twice any real code's |Δp|.
+
+**Figure redrawn** (`uc_vs_gamma.png`). Light band: the range; dark band: the IQR; line: the median of the real codes' γ_eq. A second line marks the semi-synthetic driver. The caption gives the derivation and states that the latent context is a binary additive shift of the change (u ∈ {0, 1} adds β), with no z.
+
+**Reading (descriptive; C2 unchanged).**
+- On the bias-relevant scale, the real codes sit at latent γ ≈ 0.7–1.0 (at most 1.25 after rescaling). That is the region where every method run so far stays at its γ = 0 level: at γ = 1, baseline 1 0.14, baseline 2 0.17, the Part 1 estimator 0, the oracle 0.
+- The semi-synthetic test at γ_mix = 1 used a stronger driver than any real code.
+- This supports revision 15's "weak latent γ", now on the label–driver association itself, not only after adjustment. It reverses revision 18's reading.
+
+**Superseded bands.**
+- **Revision 17 (0.88–2.30):** misread. "(2.4)" is the plan's section number, not I48's onset odds ratio (0.13). The upper end was the semi-synthetic setting, not a measurement.
+- **Revision 18 (|ln OR|; median 2.44, IQR 2.15–3.70):** wrong scale. It ignores the direction, while the bias scales with Δp, which is bounded by the base rate for codes that avoid the context, and 24 of 25 do.
+
+### Revision 18 (3 Dec 2026): check of revision 17's real-driver band (report only; no C2 record changed)
+
+**[SUPERSEDED by revision 19, wrong scale: |ln OR| ignores direction, while the bias scales with Δp, bounded by the base rate for codes that avoid the context. The per-code odds ratios below remain correct as odds ratios.]**
+
+**1. Revision 17's lower bound was a misreading.**
+- Revision 17 took γ = ln 2.4 as "I48's measured onset odds ratio".
+- In §2.4, I48's onset odds ratio into an ED-only stay is **0.13** (0.12–0.15). The "(2.4)" in revision 10 e and revision 12 ("odds ratios of 2.4 (3–95)") is a reference to section 2.4, not an odds ratio.
+- The upper bound, ln 10, is the semi-synthetic UC driver's setting, not a measured quantity.
+- **Revision 17's band (0.88–2.30) is superseded** and kept on record.
+
+**2. Recomputed: |ln OR| of an onset into an ED-only next stay over the real codes**, direction ignored (`outputs/part2/compare/driver_band.{md,csv}`).
+- **Codes:** 25 in all: 5 positive controls, 9 ambiguous codes and 11 C1 controls.
+- **Model:** the adjusted logistic model of §2.4 (setting at t, log gap, age, sex, coding switch; patient-clustered CIs; between-episode pairs).
+- **Sources:** 15 codes come from `recording_route.json`. The other 10 (I44, I45, I47, I49, I12, I27, I69, I73, I85, I95) were fitted with the same function into a separate file, `outputs/part2/compare/recording_route_extra.json`. The Phase 0 json is unchanged (same checksum).
+
+| Role | Code: OR (\|ln OR\|) |
+|---|---|
+| Positive controls | I44 0.026 (3.65); I45 0.042 (3.18); I47 0.096 (2.34); I48 0.134 (2.01); I49 0.116 (2.15) |
+| Ambiguous | I10 0.754 (0.28); I12 0.058 (2.84); I25 0.094 (2.37); I27 0.008 (4.81)†; I50 0.021 (3.88); I69 0.020 (3.92)†; I73 0.025 (3.70); I85 0.017 (4.10)†; I95 0.087 (2.44) |
+| C1 controls | G43 0.104 (2.26); J06 1.761 (0.57); K21 0.030 (3.49); K22 0.037 (3.29); K29 0.155 (1.87); K57 0.089 (2.42); K59 0.101 (2.30); K64 0.135 (2.01); K80 0.171 (1.77); N40 0.011 (4.53)†; Z96 0.020 (3.91) |
+
+† At most 5 onsets into ED-only stays (I85: 0; I27 and N40: 3; I69: 5). The magnitude is set largely by the fit's ridge penalty; read it as "very strong", not as precise.
+
+- **Summary over all 25 codes: median |ln OR| 2.44, interquartile range 2.15–3.70, range 0.28–4.81.**
+  - By role: positive controls median 2.34 (2.01–3.65); ambiguous median 3.70 (0.28–4.81); C1 controls median 2.30 (0.57–4.53).
+  - 24 of 25 odds ratios are below 1: chronic and admission-only codes rarely start at an ED-only stay. Only J06 (an acute complaint) goes the other way.
+
+**3. Figure redrawn** (`outputs/part2/compare/uc_vs_gamma.png`). The light band is the range, the dark band the interquartile range, and the line the median. The caption states the derivation and the no-z caveat. The table notes say the same.
+
+**4. What this changes in the reading (descriptive; C2 unchanged).**
+- **The real codes' label–driver association is not weak on the latent scale.** Its median (2.44) lies between the grid points 2 and 4, and its upper quartile (3.70) is near 4. Those are the γ values at which the baselines fail in the latent environment: baseline 1 from γ = 2, baseline 2 and the Part 1 estimator at γ = 4.
+- **The semi-synthetic UC driver** (γ_mix = 1, OR 10, |ln OR| 2.30) sits just below the median real code. Half the real codes, and most ambiguous codes, are more strongly tied to the setting than the semi-synthetic UC codes were.
+- **The two matchings disagree, and both are kept.**
+  - **Revision 15** said the real b confounding "corresponds to weak latent γ". That holds for the *effective* confounding left after adjustment: on b, z absorbs much of the driver, and the Part 1 estimator's spurious T at γ_mix = 1 matches latent γ ≤ 2 (revision 17 item 4).
+  - It does **not** hold for the label–driver association of the real codes.
+- **C2 is unaffected,** since it is read on the semi-synthetic test as declared. But the strength of γ_mix = 1 relative to the real codes, about the median, is now on record.
+
 ### Revision 17 (30 Nov 2026): user decisions, recorded before any new baseline-2 result
 
 **1. Collapse criterion, applied to every baseline from now on.**
@@ -1300,7 +1394,7 @@ Per-feature readout on Δb, the validation readout. It is the standardized effec
 
 **4. Comparison figure.**
 - The legend is dropped; the end labels suffice. The C2 reference lines are removed, leaving neutral gridlines only. The oracle stays. Baseline 2 is the AdamW run.
-- **Shaded band: the latent γ range equivalent to the real MIMIC driver.** It is matched on the strength of the label–driver association, the quantity γ sets in the latent environment: γ = ln(odds ratio of a UC onset when the next stay is ED-only).
+- **[SUPERSEDED by revision 18: the lower bound misread "(2.4)", a section reference, as I48's odds ratio, which is 0.13.]** **Shaded band: the latent γ range equivalent to the real MIMIC driver.** It is matched on the strength of the label–driver association, the quantity γ sets in the latent environment: γ = ln(odds ratio of a UC onset when the next stay is ED-only).
   - **Lower end: ln 2.4 = 0.88.** 2.4 is the measured onset odds ratio of a real code, I48, into ED-only stays (§1.1; revision 10 e).
   - **Upper end: ln 10 = 2.30.** 10 is the odds ratio of the semi-synthetic real-driver setting (γ_mix = 1). At that γ, 81% of a UC code's onsets fall in the context, the same share as measured in the semi-synthetic sweep (revision 12 result 3).
 - **The caption also states** that the latent environment has no z, so at equal association it is at least as confounded after adjustment as b is: on b, z absorbs part of the driver.

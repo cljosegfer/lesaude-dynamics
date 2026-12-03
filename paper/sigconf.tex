@@ -1,0 +1,117 @@
+%%
+%% Main file of the KDD 2027 AI for Sciences submission, built on the ACM
+%% `sigconf.tex' sample of the conference template (acmart). Skeleton only:
+%% sections live in sections/, generated numbers in numbers/ (written by
+%% scripts/), tables in tables/, figures in figures/, appendices in appendix/.
+%% The track is single-blind, so author names and affiliations appear in the PDF.
+%% Assembled and compiled in Overleaf only; never compiled in the repository.
+%%
+%% Commands for TeXCount
+%TC:macro \cite [option:text,text]
+%TC:macro \citep [option:text,text]
+%TC:macro \citet [option:text,text]
+%TC:envir table 0 1
+%TC:envir table* 0 1
+%TC:envir tabular [ignore] word
+%TC:envir displaymath 0 word
+%TC:envir math 0 word
+%TC:envir comment 0 0
+%%
+%% sigconf (double column) with line numbers for review; not anonymous, since
+%% the track is single-blind.
+\documentclass[sigconf,review]{acmart}
+%%
+%% \BibTeX command to typeset BibTeX logo in the docs
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+%% Rights management information. TODO: replace every value below with the
+%% commands of the KDD '27 rights form (the conference details are to be
+%% checked against the KDD 2027 call for papers).
+\setcopyright{acmlicensed}
+\copyrightyear{2027}
+\acmYear{2027}
+\acmDOI{XXXXXXX.XXXXXXX}
+\acmConference[KDD '27]{Proceedings of the 33rd ACM SIGKDD Conference on
+  Knowledge Discovery and Data Mining}{TODO dates, 2027}{TODO city, country}
+%%\acmBooktitle{...}
+\acmISBN{978-1-4503-XXXX-X/2027/08}
+
+%% Submission ID, from the submission system.
+%%\acmSubmissionID{123-A56-BU3}
+
+%% Numbered citations (ACM-Reference-Format, natbib \citep/\citet).
+%%\citestyle{acmauthoryear}
+
+%% Generated numbers, one file per section (add the others as they are written).
+\input{numbers/data_numbers}
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+\title{TODO: Title}
+
+%% TODO: authors and affiliations (single-blind: real names in the PDF).
+\author{First Author}
+\email{first.author@example.org}
+\affiliation{%
+  \institution{TODO Institution}
+  \city{TODO City}
+  \country{TODO Country}
+}
+
+\author{Second Author}
+\email{second.author@example.org}
+\affiliation{%
+  \institution{TODO Institution}
+  \city{TODO City}
+  \country{TODO Country}
+}
+
+\renewcommand{\shortauthors}{TODO et al.}
+
+\begin{abstract}
+  TODO: abstract.
+\end{abstract}
+
+%% TODO: CCS concepts from https://dl.acm.org/ccs (required above two pages);
+%% paste the generated CCSXML block and \ccsdesc lines here.
+%%\begin{CCSXML} ... \end{CCSXML}
+%%\ccsdesc[500]{...}
+
+\keywords{TODO}
+
+\maketitle
+
+\input{sections/01_intro}
+\input{sections/02_data}
+\input{sections/03_problem}
+\input{sections/04_method}
+\input{sections/05_validation}
+\input{sections/06_findings}
+\input{sections/07_discussion}
+
+%% The acknowledgments section is defined using the "acks" environment
+%% (and NOT an unnumbered section).
+\begin{acks}
+TODO: funding and thanks.
+\end{acks}
+
+%% Unnumbered statements required by the template, placed before the references.
+\input{sections/08_ethics_statement}
+\input{sections/09_genai_usage}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\appendix
+\input{appendix/data_details}
+\input{appendix/anchors}
+\input{appendix/encoder}
+\input{appendix/validation_details}
+\input{appendix/proofs}
+
+\end{document}
+\endinput
