@@ -13,9 +13,11 @@ Revision 17
 - Baseline 2 = the decoupled-AdamW run (outputs/part2/baseline2_adamw); the Adam run (outputs/part2/baseline2) is
   superseded. Baseline 1's C2 entry stays its Adam run; its AdamW rerun (outputs/part2/baseline1_adamw) is a sensitivity
   analysis excluded from C2.
-- Figure: no legend (end labels), no C2 reference lines, and a shaded band for the latent γ range equivalent to the real
-  MIMIC driver, matched on the label-driver odds ratio: γ = ln 2.4 (I48's measured onset odds ratio into ED-only stays)
-  to ln 10 (the semi-synthetic real-driver setting, γ_mix = 1).
+- Figure: no legend (end labels), no C2 reference lines, and shaded bands (range and IQR) for the latent γ that gives
+  the same adjusted |Δp| (plan 2.4 model) as each of the 25 real codes, with lines at their median and at the
+  semi-synthetic driver's γ (revision 19; driver_band_dp, from outputs/part2/compare/driver_delta_p.json). Revision 17's
+  band, ln 2.4 to ln 10, is superseded: its 2.4 was a misread section number "(2.4)", not an odds ratio (I48's onset
+  odds ratio into ED-only stays is 0.13; revision 18), and revision 18's |ln OR| band is superseded by revision 19.
 
 Output: outputs/part2/compare/{table.md, table.csv, invalid_fits.csv, uc_vs_gamma.png, compare.json};
         outputs/part2/baseline2_adamw/summary.md, outputs/part2/baseline1_adamw/summary.md

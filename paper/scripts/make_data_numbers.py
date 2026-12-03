@@ -4,9 +4,18 @@ Numbers and Table of the Data Section
 Writes paper/numbers/data_numbers.tex (one \\newcommand per number of sections/02_data.tex, each with its source) and
 paper/tables/data_recording_route.tex (the recording-route table, written with those macros).
 
-Inputs are aggregate outputs only: run logs, JSON summaries and the frozen label sets. Nothing here reads a per-ECG,
-per-pair or per-patient file, and nothing is computed beyond counting, rounding and taking medians of reported
-aggregates. The frozen file is checked against its recorded SHA-256 and is only read.
+Inputs are aggregate outputs (run logs, JSON summaries, the frozen label sets), plus, for the pair accounting only,
+three per-ECG or per-pair files that are read and never written: the ECG table and the pair index of configs/data.yaml
+(lance_path, pairs_path: subject, time, stay number and the 76 labels of each ECG; the pair index's pair types) and the
+linkage's outputs/gonogo_part1/{ecg_context,z}.parquet. Only counts leave the script: nothing per ECG, per pair or per
+patient is written. Nothing is computed beyond counting, rounding and taking medians of reported aggregates. The frozen
+file is checked against its recorded SHA-256 and is only read.
+
+  ECG table (lance_path)                      all consecutive ECG pairs of each patient, the share with an ECG outside
+                                              any stay, the pairs among them whose labels differ (artefacts)
+  pair index (pairs_path)                     within-stay pairs and those whose labels differ; cross-stay count check
+  outputs/gonogo_part1/ecg_context.parquet    outside-stay flag check; encounter of each ECG (within-stay check)
+  outputs/gonogo_part1/z.parquet              coding system at both ends of each cross-stay pair (switch count)
 
   outputs/gonogo_part1/linkage.log            ECGs, full code vocabulary, same-episode and between-episode pairs,
                                               coding-system rule agreement
@@ -24,7 +33,8 @@ aggregates. The frozen file is checked against its recorded SHA-256 and is only 
 
 Numbers the plan states but no output holds are written as visible placeholders (\\DataTODO) and listed on stdout.
 
-Usage (from the repository root): python -I paper/scripts/make_data_numbers.py
+Usage (from the repository root, with the project env, on a node that holds the ECG table and pair index of
+configs/data.yaml, e.g. gorgona10): python -I paper/scripts/make_data_numbers.py
 """
 
 import csv
@@ -34,6 +44,11 @@ import re
 import statistics
 import sys
 from pathlib import Path
+
+import lance
+import numpy as np
+import pandas as pd
+import yaml
 
 REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "outputs"
@@ -91,6 +106,56 @@ def fmt_ci(lo, hi, f=fmt_or):
     return f"[{f(lo)}, {f(hi)}]"
 
 
+def pair_accounting(n_ecg, n_cross, n_between):
+    """Counts over the ECG table, the pair index and the linkage's per-ECG and per-pair outputs. These files are only
+    read; only the counts returned here leave the function."""
+    cfg = yaml.safe_load((REPO / "configs" / "data.yaml").read_text())
+    meta = lance.dataset(cfg["lance_path"]).to_table(columns=["subject_id", "ecg_time", "ecg_no_within_stay", "icd"])
+    n = meta.num_rows
+    assert n == n_ecg, "ECG table differs from the linkage log"
+    y = meta.column("icd").combine_chunks().flatten().to_numpy(zero_copy_only=False).reshape(n, -1).astype(np.int8)
+    assert y.shape[1] == 76
+    subj = meta.column("subject_id").to_numpy()
+    t = meta.column("ecg_time").to_numpy().astype(np.float64)                # seconds; used for ordering only
+    outside = meta.column("ecg_no_within_stay").to_numpy() == -1             # in no stay: labels missing, stored as 0
+    ctx = pd.read_parquet(P1 / "ecg_context.parquet", columns=["setting", "hadm_id", "ed_stay_id"])
+    assert ((ctx["setting"].values == "outside") == outside).all(), "outside flag differs from the linkage"
+
+    # All consecutive ECGs of each patient, ordered by time, ties kept in table order
+    order = np.lexsort((np.arange(n), t, subj))
+    adj = subj[order][1:] == subj[order][:-1]
+    i, j = order[:-1][adj], order[1:][adj]
+    assert len(i) == n - len(np.unique(subj))
+    any_out = outside[i] | outside[j]
+    differ = (y[i] != y[j]).any(1)
+
+    # Within-stay pairs of the pair index; the encounter of each ECG as the linkage defines it (admission when taken
+    # during one, else the ED stay)
+    idx = lance.dataset(cfg["pairs_path"]).to_table(columns=["idx_t", "idx_t1", "pair_type"]).to_pandas()
+    assert set(idx["pair_type"]) == {"within_stay", "cross_stay"}
+    assert (idx["pair_type"] == "cross_stay").sum() == n_cross, "pair index differs from pairs.log"
+    w = idx[idx["pair_type"] == "within_stay"]
+    wt, wt1 = w["idx_t"].values, w["idx_t1"].values
+    w_differ = (y[wt] != y[wt1]).any(1)
+    inpatient = ctx["setting"].values == "inpatient"
+    enc = np.where(inpatient, "h" + ctx["hadm_id"].astype(str).values, "e" + ctx["ed_stay_id"].astype(str).values)
+    w_other_enc = enc[wt] != enc[wt1]
+
+    # Coding-system switch on between-episode pairs (ICD-9 at one end, ICD-10 at the other; unknown excluded)
+    z = pd.read_parquet(P1 / "z.parquet", columns=["same_episode", "coding_t", "coding_t1"])
+    zb = z[~z["same_episode"].values]
+    assert len(zb) == n_between, "z.parquet differs from the linkage log"
+    known = zb["coding_t"].isin(["icd9", "icd10"]) & zb["coding_t1"].isin(["icd9", "icd10"])
+    switch = known & (zb["coding_t"] != zb["coding_t1"])
+    unknown = (zb["coding_t"] == "unknown") | (zb["coding_t1"] == "unknown")
+    return {"all": int(len(i)), "outside": int(any_out.sum()), "artefact_pairs": int((any_out & differ).sum()),
+            "artefact_code_changes": int(np.abs(y[j][any_out].astype(np.int16) - y[i][any_out]).sum()),
+            "ties": int((t[order][1:][adj] == t[order][:-1][adj]).sum()),
+            "within": int(len(w)), "within_changed": int(w_differ.sum()),
+            "within_changed_other_encounter": int((w_differ & w_other_enc).sum()),
+            "switch": int(switch.sum()), "between": int(len(zb)), "unknown": int(unknown.sum())}
+
+
 # ---------------------------------------------------------------- frozen file (read-only, SHA-checked)
 sha = hashlib.sha256(FROZEN.read_bytes()).hexdigest()
 recorded = FROZEN_SHA.read_text().split()[0]
@@ -134,10 +199,21 @@ ctl = P1 / "controls.log"
 n_usable2, n_stable_usable = grab(ctl, r"usable between-episode pairs ([\d,]+); cardiac-stable ([\d,]+)", num)
 assert n_usable2 == n_usable
 
-todo("DataPairsAllConsecutive", "all consecutive pairs", "638,683", "plan §2.1 (revision 3 check of pairs.lance)")
-todo("DataShareOutsideEncounter", "share outside", "52.6 (%)", "plan §2.1")
-todo("DataArtefactTransitions", "artefact transitions", "119,220", "plan §2.1")
-todo("DataPairsWithinStay", "within-stay pairs", "177,677 (0 with a code change)", "plan §2.1")
+acc = pair_accounting(n_ecg, n_cross, n_between)
+src_ecg = "ECG table (configs/data.yaml lance_path; subject_id, ecg_time, ecg_no_within_stay, icd; read-only)"
+src_idx = "pair index (configs/data.yaml pairs_path; read-only)"
+add("DataPairsAllConsecutive", thousands(acc["all"]),
+    f"{src_ecg}: consecutive ECGs of each patient by time (ties in table order) = ECGs - patients")
+add("DataShareOutsideEncounter", pct(acc["outside"] / acc["all"]),
+    f"{src_ecg}: % of those pairs with an ECG in no stay (ecg_no_within_stay -1 = setting 'outside' of "
+    f"{rel(P1 / 'ecg_context.parquet')}; {acc['outside']:,} pairs)")
+add("DataPairsArtefact", thousands(acc["artefact_pairs"]),
+    f"{src_ecg}: pairs with an ECG in no stay whose 76-code label vectors differ "
+    f"({acc['artefact_code_changes']:,} code-level onsets and resolutions)")
+add("DataPairsWithinStay", thousands(acc["within"]), f"{src_idx}: pair_type within_stay")
+add("DataPairsWithinStayChanged", acc["within_changed"],
+    f"{src_idx}: within_stay pairs whose label vectors differ ({acc['within_changed_other_encounter']} of them with the "
+    f"two ECGs in different encounters by {rel(P1 / 'ecg_context.parquet')})")
 add("DataPairsCrossStay", thousands(n_cross), f"{rel(pairs_log)}")
 add("DataPatientsCrossStay", thousands(n_cross_pat), f"{rel(pairs_log)}")
 add("DataPairsSameEpisode", thousands(n_same), f"{rel(link)}")
@@ -199,8 +275,10 @@ for code, name in [("R10", "DataOnsetORAbdominalPain"), ("R51", "DataOnsetORHead
         f"{src_rr} {code}.onset.odds_ratio['t+1 ED only'][0]")
 
 # Coding-system switch
-todo("DataPairsSwitch", "pairs crossing the switch", "11,561", "plan §2.1")
-todo("DataShareSwitch", "share crossing", "9.5 (%)", "plan §2.1")
+src_z = f"{rel(P1 / 'z.parquet')} (read-only)"
+add("DataPairsSwitch", thousands(acc["switch"]),
+    f"{src_z}: between-episode pairs coded ICD-9 at one end and ICD-10 at the other (unknown system excluded)")
+add("DataShareSwitch", pct(acc["switch"] / acc["between"]), f"{src_z}: % of the {acc['between']:,} between-episode pairs")
 for code, key in [("I48", "AF"), ("I50", "HF")]:
     o, lo, hi = rr[code]["onset"]["odds_ratio"]["ICD-9 -> ICD-10"]
     add(f"DataSwitchOR{key}", f"{o:.2f}", f"{src_rr} {code}.onset.odds_ratio['ICD-9 -> ICD-10'][0]")
@@ -290,7 +368,7 @@ NUMBERS.parent.mkdir(parents=True, exist_ok=True)
 lines = [
     "% =============================================================================",
     "% Numbers of the Data section (sections/02_data.tex) and of tables/data_recording_route.tex.",
-    "% GENERATED by paper/scripts/make_data_numbers.py from aggregate outputs; do not edit by hand.",
+    "% GENERATED by paper/scripts/make_data_numbers.py from aggregate outputs and read-only pair counts; do not edit.",
     f"% Frozen label sets: outputs/phase05/freeze/label_sets.json, SHA-256 {sha}.",
     "% \\DataTODO marks a number the plan states but no output holds (see the source comment).",
     "% =============================================================================",
@@ -341,6 +419,7 @@ print(f"ambiguous ({len(ambiguous)}): {', '.join(ambiguous)}; venous above thres
 print(f"validation controls: {', '.join(frozen['validation_c1'])}")
 print(f"positive-control clean onsets: {onsets_pos}")
 print(f"switch changes onsets of: {', '.join(changed)}")
+print(f"pair accounting: {json.dumps(acc)}")
 for name, value, source in macros:
     print(f"  \\{name:<34} {value:<40} {source}")
 if missing:

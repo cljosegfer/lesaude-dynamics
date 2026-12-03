@@ -1,6 +1,6 @@
 """
-Figure 1, Right Panel: Resolution by the Setting of the Next Encounter
-======================================================================
+Figure fig:data-routes (single column): Resolution by the Setting of the Next Encounter
+=======================================================================================
 Grouped bars: for I10, I25, I50 and I48, the share of between-episode pairs whose earlier encounter carries the code
 and whose later encounter does not, by the care setting of the later encounter (ED-only stay; ED visit that led to an
 admission; ECG recorded during an admission). Read from outputs/gonogo_part1/recording_route.json (aggregate rates of
@@ -29,7 +29,7 @@ REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "outputs" / "gonogo_part1" / "recording_route.json"
 OUT = REPO / "paper" / "figures" / "fig_data_routes.pdf"
 
-CODES = [("I10", "I10\nHTN"), ("I25", "I25\nIHD"), ("I50", "I50\nHF"), ("I48", "I48\nAF")]
+CODES = [("I10", "I10"), ("I25", "I25"), ("I50", "I50"), ("I48", "I48")]      # names and ORs are in the caption
 SETTINGS = [("ed_only", "ED-only stay", "#257de0", None),
             ("ed_admitted", "ED visit, then admitted", "#f47230", "////"),
             ("inpatient", "During an admission", "#00b894", None)]

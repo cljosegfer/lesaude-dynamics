@@ -2,3 +2,15 @@
 \section{Introduction}
 \label{sec:intro}
 
+% Teaser: a single-column float at the top of the introduction. acmart's teaserfigure environment would have to sit
+% before \maketitle in sigconf.tex and always spans the full page width.
+\begin{figure}[t]
+\centering
+\fbox{\parbox[c][4.3cm][c]{0.92\columnwidth}{\centering\texttt{diagram: context -> events and context -> labels}}}
+\caption{The care setting of an encounter affects both which clinical events occur, and with them the ECG, and which diagnosis codes are written, so a code change can travel with an ECG change it did not cause.}
+\Description{Placeholder for a diagram with three nodes: the care context, with one arrow to clinical events, which change the ECG, and one arrow to the diagnosis labels that are written.}
+\label{fig:intro-routes}
+\end{figure}
+% source: diagram to be drawn by the authors (moved from the left panel of fig:data-routes, 2026-12-03); plan §1 (working hypothesis: event route and recording route); gonogo/method_section.tex sec:wm-setting.
+% CLINICIAN: check the caption's claim that the care setting goes both with clinical events, and hence ECG changes, and with which diagnosis codes are written.
+

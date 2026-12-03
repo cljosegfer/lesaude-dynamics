@@ -41,3 +41,26 @@ Reconstructed when tracking began (task 2), from the session record and the file
 
 **Regenerated**
 - none
+
+## 2026-12-03, task 3: Data section corrections (user's list 1-9)
+
+**Created**
+- none
+
+**Modified**
+- `sections/02_data.tex`: I44 and I48 signatures corrected, with a note that only m measures the PR interval and P waves; two claims softened; "confounder" used only at the end of the labels subsection; the venous clause, the MIMIC-IV module sentence and the table moved to the appendix; Figure `fig:data-routes` single column, bar panel only, ORs with CIs in a 78-word caption; the six placeholders replaced by computed counts, and the within-stay sentence corrected (30 of 177,677 pairs change a code); standardization comment added; body trimmed to 992 words (texcount-like count).
+- `sections/01_intro.tex`: teaser figure `fig:intro-routes` (the diagram placeholder, moved from `fig:data-routes`), single column, with caption and `\Description`.
+- `appendix/data_details.tex`: data sources (MIMIC-IV, its ED module, PhysioNet), the two venous codes, and the `\input` of the recording-route table.
+- `scripts/make_data_numbers.py`: pair accounting computed read-only from the ECG table, the pair index and the linkage outputs, replacing the six placeholders; `\DataArtefactTransitions` renamed `\DataPairsArtefact` (it counts pairs); new `\DataPairsWithinStayChanged`.
+- `scripts/make_fig_routes.py`: tick labels are bare codes (names and ORs are in the caption).
+
+**Deleted**
+- none
+
+**Regenerated**
+- `numbers/data_numbers.tex`: 88 macros, 0 placeholders.
+- `figures/fig_data_routes.pdf`: new tick labels.
+- `tables/data_recording_route.tex`: rewritten by the script with identical content (same SHA-256); now input from `appendix/data_details.tex`.
+
+**Outside paper/ (non-paper change)**
+- `gonogo/part2/compare_methods.py`: module docstring only, the figure bullet (former line 17). It now describes revision 19's band (latent γ matched on |Δp| to the 25 real codes) and records that "ln 2.4" came from a misread section number "(2.4)": I48's onset odds ratio into ED-only stays is 0.13 (revision 18). No code changed.
