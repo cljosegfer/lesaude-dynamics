@@ -1,4 +1,49 @@
 % Thesis: the latent synthetic environment, the semi-synthetic injection protocol on MIMIC-IV-ECG, the baselines' configurations and the metrics, in enough detail to reproduce Section 5.
+% Holds so far (2026-12-22): the pseudo-code of the grounding test and of the margin by rotation (Section 4). The Section 5 material is still to be written.
+% Numbers are \Method* macros (numbers/method_numbers.tex, scripts/make_method_numbers.py) and \Data* macros (numbers/data_numbers.tex).
 \section{Validation Protocol}
 \label{sec:app-validation}
 
+\subsection{Grounding Test and Margin}
+\label{sec:app-validation-test}
+
+Figure~\ref{fig:app-test} gives the test of one code and Figure~\ref{fig:app-rotation} the margin by rotation, as run for the per-code map of Section~\ref{sec:findings}. In its sensitivity analysis, the interval of step~6 and the variances $v_n$ come instead from a patient percentile bootstrap that resamples both halves (\MethodBootDrawsReal{} draws), the form pre-specified for the earlier real-code analyses.
+% source: gonogo/codemap/codemap.py (infer(), classify(), the sensitivity "bootstrap": gamma_b.psi2_code with its margin); gonogo/part2/semisynth.py infer() (steps 3-8); gonogo/part1/gain.py (steps 1-2: cross-fitting, residuals saved per run); gonogo/fm/excess.py and gonogo/phase05/gamma_b.py dersimonian_laird() (rotation and pooling); outputs/codemap/codemap.json settings (draws, split).
+
+\begin{figure}[t]
+\small
+\begin{tabular}{@{}r@{\hspace{0.6em}}p{0.92\columnwidth}@{}}
+\multicolumn{2}{@{}p{0.98\columnwidth}@{}}{\textbf{Input:} the clean-subset pairs of code $c$, with $\Delta_i$, $a_{ic}$, $x_i$ and patient fold; the metric $M$; the margins $\hat\Gamma^2$ and $\varepsilon^2$.}\\
+1 & Cross-fit $\hat m$ and $\hat\pi_c$ over the \DataFolds{} folds: the base model for fold $k$ is fitted on the folds other than $k$ and $k+1$ and stopped early on $k+1$; the propensity is fitted on the folds other than $k$.\\
+2 & $r_i\gets a_{ic}-\hat\pi_c(x_i)$ and $e_i\gets\Delta_i-\hat m(x_i)$.\\
+3 & For $S\in\{A,B\}$, folds \MethodReportFoldsA{} and \MethodReportFoldsB: $\hat\theta_S\gets\sum_{i\in S}r_ie_i\big/\sum_{i\in S}r_i^2$.\\
+4 & $T\gets\hat\theta_A^\top M\hat\theta_B$.\\
+5 & For $S\in\{A,B\}$: $V_S\gets$ the covariance of $\hat\theta_S$ over \MethodBootDraws{} patient-bootstrap draws within $S$.\\
+6 & $t\gets\operatorname{tr}(MV_AMV_B)$; $\widehat{\operatorname{Var}}\gets[\hat\theta_B^\top MV_AM\hat\theta_B-t]_+ + [\hat\theta_A^\top MV_BM\hat\theta_A-t]_+ + t$; $(\mathit{lo},\mathit{hi})\gets T\mp\MethodZTwoSided\sqrt{\widehat{\operatorname{Var}}}$.\\
+7 & For $k=1,\dots,\MethodCRTDraws$: draw $\tilde a_i\sim\mathrm{Bernoulli}(\hat\pi_c(x_i))$; set $\tilde r_i\gets\tilde a_i-\hat\pi_c(x_i)$, $\tilde\theta_S\gets\sum_{i\in S}\tilde r_ie_i\big/\sum_{i\in S}\tilde r_i^2$ and $\tilde T_k\gets\tilde\theta_A^\top M\tilde\theta_B$.\\
+8 & $p\gets(1+\#\{k:\tilde T_k\geq T\})/(1+\MethodCRTDraws)$.\\
+9 & $R_c\gets\sum_ir_i^2\big/\sum_i(a_{ic}-\bar a_c)^2$ over all pairs; $q\gets$ the Benjamini--Hochberg adjustment of $p$ within the code's set.\\
+10 & If $R_c<\MethodRcThreshold$: \emph{not identifiable}; else if $\mathit{lo}>\hat\Gamma^2$ and $q<\MethodBHLevel$: \emph{grounded}; else if $\mathit{hi}<\varepsilon^2$: \emph{ungrounded}; else \emph{inconclusive}.
+\end{tabular}
+\caption{Grounding test of one code, as run for the per-code map. $M$ is the inverse Ledoit--Wolf covariance of the standardized stable-pair changes of folds \MethodReportFoldsA{} to \MethodReportFoldsB.}
+\Description{Pseudo-code in ten numbered steps: cross-fitting of the base model and propensity, residuals, split-half effect vectors, the statistic T, bootstrap covariances, the bias-corrected variance and interval, the conditional randomization test, its p-value, the overlap ratio with the Benjamini-Hochberg adjustment, and the class assignment.}
+\label{fig:app-test}
+\end{figure}
+% source: gonogo/part1/gain.py (cross-fitting; residuals ra = a - pi, ry = Δ - base); gonogo/part2/semisynth.py infer() (patient bootstrap within each half, n_boot; var formula; T +- 1.96 sqrt(var); CRT Ak ~ Bernoulli(pi) - pi with residuals fixed and per-draw denominators, p = (1 + #{T_k >= T}) / (1 + n_crt)); gonogo/codemap/codemap.py infer() (R_c over the code's analysis pairs, all 20 folds; primary split 10-14 vs 15-19, M from the stable usable pairs of folds 10-19) and classify() (order and thresholds), BH within groups (gain.bh); draws from outputs/codemap/codemap.json settings.
+
+\begin{figure}[t]
+\small
+\begin{tabular}{@{}r@{\hspace{0.6em}}p{0.92\columnwidth}@{}}
+\multicolumn{2}{@{}p{0.98\columnwidth}@{}}{\textbf{Input:} the \DataAnchorRotated{} codes of $\mathcal{A}$ in \DataAnchorGroups{} frozen groups $G_1,\dots,G_{\DataAnchorGroups}$.}\\
+1 & For each group $g$ and code $n\in G_g$: run steps 1--6 of Figure~\ref{fig:app-test} for $n$, with $x$ holding $(\mathbf{b}_t,\mathbf{m}_t)$, $\mathbf{z}$ and the indicators of $\mathcal{A}\setminus G_g$, on halves \MethodHalfFoldsA{} and \MethodHalfFoldsB{} with $M$ from all folds; keep $T_n$ and $v_n\gets\widehat{\operatorname{Var}}$.\\
+2 & $w_n\gets1/v_n$; $\bar T_w\gets\sum_nw_nT_n\big/\sum_nw_n$; $Q\gets\sum_nw_n(T_n-\bar T_w)^2$.\\
+3 & $\hat\tau^2\gets\max\big(0,\,(Q-(N-1))\big/(\sum_nw_n-\sum_nw_n^2/\sum_nw_n)\big)$.\\
+4 & $w^*_n\gets1/(v_n+\hat\tau^2)$; $\hat\mu\gets\sum_nw^*_nT_n\big/\sum_nw^*_n$; $\mathrm{SE}(\hat\mu)\gets(\sum_nw^*_n)^{-1/2}$.\\
+5 & $\hat\Gamma^2\gets\hat\mu+\MethodZOneSided\,\hat\tau$ if $\hat\tau>0$, else $\hat\Gamma^2\gets\hat\mu+\MethodZOneSided\,\mathrm{SE}(\hat\mu)$.\\
+6 & $\varepsilon^2\gets\max(\min_k\varepsilon_k^2,\hat\Gamma^2)$, with $\varepsilon_k^2=(\delta_k/s_k)^2/\hat\Sigma_{kk}$ for heart rate and QRS width.
+\end{tabular}
+\caption{Margin of residual confounding by rotation over the no-route codes, and the clinical margin derived from it.}
+\Description{Pseudo-code in six numbered steps: each no-route code is tested with its own group withheld from the conditioning set, the statistics are pooled with DerSimonian-Laird weights, the between-code variance and the pooled mean give the margin, and the clinical margin is the larger of the feature thresholds and that margin.}
+\label{fig:app-rotation}
+\end{figure}
+% source: gonogo/phase05/run_b.py docstring (rotation: each code of group g under z + the other four groups; state [b, m]); gonogo/fm/excess.py docstring (rotation codes on halves 0-9 vs 10-19 with M from folds 0-19; bias-corrected variance) and outputs/fm/excess/excess.json margins.b3.all.var (the map's margin); gonogo/phase05/gamma_b.py dersimonian_laird() (steps 2-5); gonogo/codemap/codemap.py epsilon() and margins (step 6); outputs/phase05/freeze/label_sets.json (groups).

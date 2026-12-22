@@ -83,3 +83,27 @@ The four files below were written on 3 Dec 2026 (13:27 to 13:29, after the task-
 
 **Regenerated**
 - none
+
+## 2026-12-22, task 5: Method section completed and revised to the per-code map
+
+The 3 Dec draft described Phase 0.5's inference and left the clinical margin and the overlap rule as placeholders. The per-code map (plan revision 21, `outputs/codemap/`, 22 Dec) has since fixed both and made the corrected inference primary on real codes, so the Method now describes what the map implemented.
+
+**Created**
+- none
+
+**Modified**
+- `sections/04_method.tex`: tested codes on quarters (folds 10-14 against 15-19), the margin on halves; the CRT and the bias-corrected interval are primary and the percentile bootstrap is a sensitivity analysis (replaces the 3 Dec paragraph on the inference mismatch); the margin's variances come from the bias-corrected plug-in; the four classes in the map's order, with R_c < 0.1 for "not identifiable" (replaces the eta placeholder), Benjamini-Hochberg within code sets for "grounded", and the clinical margin from heart-rate and QRS-width thresholds with its Cauchy-Schwarz bound (replaces the epsilon^2 placeholder); per-feature readout; protocol on the map's 30 codes; profile margins dropped (they exist only for the percentile-bootstrap margin). 1,028 words (texcount-like count).
+- `appendix/validation_details.tex`: subsection `sec:app-validation-test` with the pseudo-code of the test (`fig:app-test`) and of the rotation (`fig:app-rotation`), as tabulars with paragraph columns (no algorithm package).
+- `refs.bib`: `robinson1988root` and `nie2021quasi`, marked `% VERIFY`.
+- `sigconf.tex`: one line added in the preamble, line 49, `\input{numbers/method_numbers}`; no other line changed.
+- `scripts/make_method_numbers.py`: reads `outputs/codemap/codemap.json`, `outputs/fm/excess/excess.json` and `gonogo/codemap/codemap.py` with consistency asserts; new macros for the map (codes, thresholds, BH level, delta, clinical margin, readout draws); `\MethodOverlapEta` and the unused `\MethodGainCRTDraws` removed; roles table rewritten for the map's code sets, with narrower columns.
+
+**Deleted**
+- none
+
+**Regenerated**
+- `numbers/method_numbers.tex`: 30 macros, 0 placeholders. The copy registered in task 4 predated a 3 Dec edit of the script.
+- `tables/method_roles.tex`: the map's code sets (positive, validation, ambiguous, venous, codes with an ECG route).
+
+**Outside paper/ (non-paper change)**
+- none

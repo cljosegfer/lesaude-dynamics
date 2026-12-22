@@ -24,6 +24,11 @@ margin, the overlap threshold) are written as visible \\TODO placeholders and li
   gonogo/part2/semisynth.py                         bootstrap draws per half (default of infer(), used by every Part 2 run)
   gonogo/phase05/gamma_b.py                         bootstrap draws of the Phase 0.5 percentile intervals and of v_n
   gonogo/part1/gain.py                              number of hidden layers of the base model (module docstring)
+  outputs/codemap/codemap.json                      the per-code map (plan rev. 21): its code groups, CRT and bootstrap
+                                                    draws, clinical thresholds delta, clinical margin eps^2, margins
+  outputs/fm/excess/excess.json                     the margin under the corrected inference (margins.b3.all.var), which
+                                                    the map reads (checked equal; 182 rotation codes, none dropped)
+  gonogo/codemap/codemap.py                         class thresholds (R_c, BH level) and readout bootstrap draws
 
 Usage (from the repository root, with the project env): python -I paper/scripts/make_method_numbers.py
 """
@@ -156,11 +161,12 @@ add("MethodZTwoSided", f"{z2:.2f}", f"{rel(OUT / 'part2/semisynth/sweep_rows.csv
     "(gonogo/part2/semisynth.py infer)")
 add("MethodCILevel", f"{100 * level2:.0f}", "normal two-sided level of \\MethodZTwoSided")
 add("MethodCIErrOneSided", f"{100 * (1 - level2) / 2:.1f}", "one-sided error of that interval, 100 (1 - level) / 2")
-add("MethodCRTDraws", n_crt, f"{rel(OUT / 'part2/semisynth/sweep_rows.csv')}: 1 / min p_crt - 1 (p = (1 + #) / (1 + draws))")
-add("MethodBootDraws", n_boot, f"{rel(REPO / 'gonogo/part2/semisynth.py')} infer(n_boot={n_boot}), per half (plan rev. 11)")
+add("MethodCRTDraws", n_crt, f"{rel(OUT / 'part2/semisynth/sweep_rows.csv')}: 1 / min p_crt - 1 (p = (1 + #) / (1 + draws)); "
+    "= settings.n_crt of outputs/codemap/codemap.json (asserted below)")
+add("MethodBootDraws", n_boot, f"{rel(REPO / 'gonogo/part2/semisynth.py')} infer(n_boot={n_boot}), per half (plan rev. 11); "
+    "= settings.n_boot of outputs/codemap/codemap.json (asserted below)")
 add("MethodBootDrawsReal", f"{n_boot_real:,}", f"{rel(REPO / 'gonogo/phase05/gamma_b.py')} N_BOOT; = n_boot_finite max in "
     f"{rel(gamma_path)} (Phase 0.5 percentile intervals and v_n)")
-add("MethodGainCRTDraws", f"{h0['null_draws']:,}", f"{src_hp}.null_draws (CRT of the R-learner gain, Phase 0 and 0.5 screens)")
 
 # ---------------------------------------------------------------- margin
 pooled = gamma["pooled"]
@@ -183,12 +189,48 @@ gb = (REPO / "gonogo/phase05/gamma_b.py").read_text()
 assert f">= {usable} positive controls clear and no C1 control clears" in gb
 assert 'r["lw"]["ci95"][0] > pooled["Gamma2"]' in gb, "grounded rule is not 'lower bound > Gamma2'"
 add("MethodUsableMinPositive", usable, f"{rel(gamma_path)} decision ('usable threshold of {usable}'); gonogo/phase05/gamma_b.py rule 0.5c")
-todo("MethodClinicalMargin", "$\\varepsilon^2$, set with the clinician",
-     "the equivalence margin of 'ungrounded', on the stable-pair scale of psi^2; to be set with the clinician before "
-     "the code map is computed (no output holds it)")
-todo("MethodOverlapEta", "$\\eta$",
-     "the propensity bound of 'not identifiable' (gonogo/method_section.tex); to be fixed before the code map is "
-     "computed; not implemented in any output")
+
+# ---------------------------------------------------------------- per-code map (plan rev. 21)
+cm_path = OUT / "codemap" / "codemap.json"
+cm = json.loads(cm_path.read_text())
+cs, mg = cm["settings"], cm["margins"]
+src_cm = rel(cm_path)
+assert cs["frozen_sha256"] == sha and cs["state"] == "[b, m]" and cs["cond"] == "z+A" and cs["subset"] == "clean"
+assert cs["primary_split"] == f"{rep['folds']['A']} vs {rep['folds']['B']}", cs["primary_split"]
+assert cs["pooled_split"].startswith(f"{hal['folds']['A']} vs {hal['folds']['B']}"), cs["pooled_split"]
+assert cs["n_crt"] == n_crt and cs["n_boot"] == n_boot, "map draws differ from the validated inference"
+assert cs["hparams"]["b"]["hidden"] == h0["hidden"] and cs["hparams"]["b"]["seeds"] == h0["seeds"]
+groups = cm["groups"]
+assert sorted(groups["positive"]) == POSITIVE and sorted(groups["C1"]) == sorted(val) and sorted(groups["ambiguous"]) == sorted(amb)
+assert sum(len(v) for v in groups.values()) == len(cm["results"])
+# The margin the map uses: DerSimonian-Laird over the 182 rotation codes with the bias-corrected variance
+exc_path = OUT / "fm" / "excess" / "excess.json"
+gm = json.loads(exc_path.read_text())["margins"]["b3"]["all"]["var"]
+assert gm["N"] == len(rotation) and not gm["dropped"] and abs(gm["Gamma2"] - mg["Gamma2"]) < 1e-12
+assert gm["Gamma2_rule"].startswith(f"mu + {z1:.3f}")
+assert abs(mg["Gamma2_boot"] - pooled["Gamma2"]) < 1e-12, "map's bootstrap margin is not the 0.5c margin"
+# Class thresholds and readout draws, from the script that applied them
+cm_src = (REPO / "gonogo/codemap/codemap.py").read_text()
+(rc_thr,) = grab(REPO / "gonogo/codemap/codemap.py", r"if R_c < ([\d.]+):")
+(q_thr,) = grab(REPO / "gonogo/codemap/codemap.py", r"if lo > G2 and q < ([\d.]+):")
+(n_feat,) = grab(REPO / "gonogo/codemap/codemap.py", r"N_CRT, N_BOOT, N_BOOT_FEAT, SEED = \d+, \d+, (\d+), \d+", int)
+order = [cm_src.index(s) for s in ("if R_c <", "if lo > G2 and q <", "if hi < eps2:")]
+assert order == sorted(order), "class order differs: not identifiable, grounded, ungrounded, inconclusive"
+assert abs(mg["eps2"] - max(mg["eps_min"], mg["Gamma2"])) < 1e-12 and abs(mg["eps_min"] - min(mg["eps_k"].values())) < 1e-12
+for k, d in cs["delta"].items():          # eps_k^2 = (delta_k / sd_k)^2 / Sigma_kk
+    assert abs(mg["eps_k"][k] - (d / mg["sd_k"][k]) ** 2 / mg["Sigma_kk"][k]) < 1e-9
+add("MethodMapCodes", len(cm["results"]), f"{src_cm} results (codes of the per-code map)")
+add("MethodLiteratureCount", len(groups["literature (R)"]),
+    f"{src_cm} groups['literature (R)'] ({', '.join(groups['literature (R)'])}; in the frozen R set)")
+assert sorted(groups["other cardiac"]) == ["I82", "I87"]           # = \DataVenousCount (Data appendix)
+assert all(c in frozen["R"] for c in groups["literature (R)"])
+add("MethodRcThreshold", rc_thr, f"{rel(REPO / 'gonogo/codemap/codemap.py')} classify() ('if R_c < {rc_thr}')")
+add("MethodBHLevel", q_thr, f"{rel(REPO / 'gonogo/codemap/codemap.py')} classify() ('q < {q_thr}')")
+add("MethodDeltaHR", f"{cs['delta']['hr']:g}", f"{src_cm} settings.delta.hr (bpm)")
+add("MethodDeltaQRS", f"{cs['delta']['qrs_width']:g}", f"{src_cm} settings.delta.qrs_width (ms, b's slope-threshold proxy)")
+add("MethodClinicalMargin", f"{mg['eps2']:.3f}", f"{src_cm} margins.eps2 = max(min_k eps_k^2, Gamma2); set by "
+    f"{min(mg['eps_k'], key=mg['eps_k'].get)} (eps_k: " + ", ".join(f"{k} {v:.3f}" for k, v in mg["eps_k"].items()) + ")")
+add("MethodReadoutDraws", f"{n_feat:,}", f"{rel(REPO / 'gonogo/codemap/codemap.py')} N_BOOT_FEAT (per-feature readout)")
 
 # ---------------------------------------------------------------- write the numbers file
 NUMBERS.parent.mkdir(parents=True, exist_ok=True)
@@ -211,23 +253,30 @@ NUMBERS.write_text("\n".join(lines) + "\n")
 
 # ---------------------------------------------------------------- write the table
 table = r"""% GENERATED by paper/scripts/make_method_numbers.py from outputs/phase05/freeze/label_sets.json,
-% outputs/phase05/9_3e_b/gamma.json and the fold records of outputs/phase05/{4b_rev8,10_0.5a_b}; do not edit.
+% outputs/phase05/9_3e_b/gamma.json, outputs/codemap/codemap.json and the fold records of
+% outputs/phase05/{4b_rev8,10_0.5a_b}; do not edit.
 % Counts are \Data* macros (numbers/data_numbers.tex) and \Method* macros (numbers/method_numbers.tex).
 \begin{table}[t]
 \caption{Code sets, their roles and the folds of their split-half statistic. $\mathcal{A}$: the no-route codes of
-$\mathcal{C}_0$ outside the validation subset. Positive controls are used twice: to choose the representation on
-the selection folds, then for reporting on folds the choice did not use.}
+$\mathcal{C}_0$ outside the validation subset. Positive controls are used twice: to choose the representation on the
+selection folds, then in the per-code map on folds the choice did not use. Benjamini--Hochberg control is applied
+within each set of the map.}
 \label{tab:method-roles}
 \small
-\begin{tabular}{@{}p{0.25\columnwidth}rp{0.38\columnwidth}l@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.24\columnwidth}rp{0.34\columnwidth}l@{}}
 \toprule
 Code set & $n$ & Role & Folds \\
 \midrule
 Positive controls & \MethodPositiveCount & choose the representation & \MethodSelectFoldsA{} / \MethodSelectFoldsB \\
-Positive controls & \MethodPositiveCount & report; at least \MethodUsableMinPositive{} must clear $\hat\Gamma^2$ & \MethodReportFoldsA{} / \MethodReportFoldsB \\
-Validation controls & \DataValidationCount & never conditioned on; none may clear $\hat\Gamma^2$ & \MethodHalfFoldsA{} / \MethodHalfFoldsB \\
 No-route codes $\mathcal{A}$ & \DataAnchorRotated & conditioned on for every tested code; withheld in \DataAnchorGroups{} groups to estimate $\hat\Gamma^2$ & \MethodHalfFoldsA{} / \MethodHalfFoldsB \\
-Ambiguous codes & \DataAmbiguousCount & tested & \MethodHalfFoldsA{} / \MethodHalfFoldsB \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Per-code map}} \\
+Positive controls & \MethodPositiveCount & detection & \MethodReportFoldsA{} / \MethodReportFoldsB \\
+Validation controls & \DataValidationCount & false grounding; never conditioned on & \MethodReportFoldsA{} / \MethodReportFoldsB \\
+Ambiguous codes & \DataAmbiguousCount & tested & \MethodReportFoldsA{} / \MethodReportFoldsB \\
+Venous codes & \DataVenousCount & tested & \MethodReportFoldsA{} / \MethodReportFoldsB \\
+Codes with an ECG route & \MethodLiteratureCount & tested & \MethodReportFoldsA{} / \MethodReportFoldsB \\
 \bottomrule
 \end{tabular}
 \end{table}
