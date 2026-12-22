@@ -1,5 +1,18 @@
 # Go/No-Go Plan: World Models with Weak, Confounded, Partially Grounded Action Labels
 
+*Revision 20 (22 Dec 2026). A secondary, pre-registered analysis of code transitions in the latent space of an ECG foundation model (FM), declared before any embedding exists (new section "Secondary analysis (revision 20)", before Section 4). Also user decisions and closures (Section 3, "Revision 20"):*
+- *The FM analysis was designed after the Part 2 results (revision 19). It is secondary: b stays the primary representation, and no Phase 0.5 or Part 2 decision is revisited.*
+- *No experiment freeze was agreed on 15 Dec 2026. **The experiment freeze for the paper is 10 Jan 2027**; after it, only figures and text, no new analyses.*
+- *Closed: baselines 3–6 are cancelled; baseline 1's CRT stays flagged, not fixed; C2's γ_mix = 0 floor gets no rule change.*
+- *Confirmed by the user, as written in the plan and the frozen file: the 0.5b majority aggregation, the 0.5c positive-control comparison on folds 10–19, and the ≥ 200-transitions frequency criterion of 0.5d.*
+- *Recorded the same day, after the download and before any real ECG passed through the model: the checkpoint's SHA-256 matches Hugging Face; the license is MIT; the installed CMSC pairs crops of one recording only, so ECG-FM is the primary FM. The pre-declared lead-order check found the Lance columns in MIMIC-IV-ECG's header order (aVF before aVL), not the repository's assumed order. By the rule, the FM run stopped there.*
+- *The user then ran the smoke test and the extraction job with the header order (job 103312, gorgona10). Both passed every check; 178,611 embeddings of 768 dimensions are in `outputs/fm/`.*
+- *Gate run 22 Dec: **PASS** (raw64: 3 positive controls with lower bound > 0 against b's 1, I48 included; k = 128 and the exploratory std64 also meet the rule).*
+- *The user's go for (d) came on 22 Dec with an interpretation rule for hits on the excess r and three reporting items, recorded before anything in (d) ran (section "Secondary analysis", "Decisions before (d)").*
+- *(d) run 22 Dec: **4 hits on r (I44, I48, E87, I95), no C1 control and none of the 7 flagged codes**; Γ̂_r² = 0.0084. The declared rule classes all four as "candidate sub-threshold signature", but it does the same for the two positive controls, whose classical signatures are in b and m: the stable-pair maps carry 1–2% of Δfm64, so the class cannot separate sub-threshold signal from a weak map (Execution, step 6).*
+- *Step 7 (report only, user's decision): the class rule carries no interpretation, and no replacement rule is adopted. A direct classical readout finds a classical signature in b or m for every code the FM detects; no code reads "detected by FM, no classical feature moves". **The FM analysis is closed for the paper; no new FM analysis after 10 Jan 2027.***
+- *Before the gate, the user decided (section "Secondary analysis", "Decisions before the gate"): the header lead order; the gate exactly as declared; one pre-declared exploratory PCA variant that cannot change the gate's outcome; the two-scale structure and the 7 cross-patient duplicate recordings recorded as observations; a lead-name audit, report only.*
+
 *Revision 19 (3 Dec 2026). Report only (Section 3, "Revision 19"):*
 - *The real-driver band is matched on Δp: the real codes sit at latent γ median 0.80 (range 0.10–1.00); the semi-synthetic driver at 2.30.*
 - *The revision-17 band (misread) and the revision-18 band (wrong scale) are superseded.*
@@ -1286,6 +1299,14 @@ Per-feature readout on Δb, the validation readout. It is the standardized effec
 
 **4. Failure table.** The anchors did not remove K21's false grounding; only the margin did (text corrected above).
 
+### Revision 20 (22 Dec 2026): closures, recording only (no C2 record changed)
+
+- **Baselines 3–6: cancelled.** C2 on b is decided (NO-GO by the rule as written, revision 17), and none of them could change it: NO-GO needs only one non-oracle baseline at ≤ 0.2.
+- **Baseline 1's CRT** stays flagged (⚠ on b, ⚠⚠ latent), not fixed.
+- **C2's γ_mix = 0 floor:** no rule change. It is reported descriptively, in the Partial-branch interpretation of revision 15.
+- **Confirmed rule details** (user, 22 Dec; they were proposed by the agent in round 1 and applied since): the 0.5b majority aggregation, the 0.5c comparison of the positive controls on folds 10–19, and the ≥ 200-transitions frequency criterion of 0.5d. All three stand as written in this plan and in the frozen file.
+- The secondary FM analysis of revision 20 has its own section, before Section 4.
+
 ### Revision 19 (3 Dec 2026): real-driver band on the Δp scale (report only; no C2 record changed)
 
 **Why the scale changes.**
@@ -2153,6 +2174,364 @@ Grounded effects in this data are small: positive controls reach a within-patien
 
 ---
 
+## Secondary analysis (revision 20): code transitions in the latent space of an ECG foundation model
+
+*Pre-registered 22 Dec 2026, before any embedding was extracted. The fields that depended on the checkpoint download and the fairseq-signals install were filled the same day, after both and before any real ECG passed through the model (the checkpoint hash, the license, the CMSC answer, Standardize, the architecture and the embedding dimension). The pre-declared lead-order check then failed for the repository's assumed order ((b), "Lead order"), and the run stopped. The user ran the smoke test and the extraction job with the header order (22 Dec), which is the go. No other part of this section changes once an embedding exists; what was observed after extraction is recorded as observation only (Execution, step 4).*
+
+**Why, and what it is not.**
+- Deep ECG models detect changes that human-defined features miss (the clinician's remark; the AI-ECG literature of (d) 2). This analysis asks whether code transitions leave signatures in the latent space of a self-supervised ECG foundation model (FM) that b does not carry.
+- It was designed after the Phase 0.5 and Part 2 results (revision 19). It is **secondary** and pre-registered here.
+- It does **not** replace b. b stays the primary representation, and no Phase 0.5 or Part 2 decision is revisited. Its results are labelled "secondary (revision 20)" wherever they appear.
+
+### (a) Model
+
+- **Primary FM, unless the CMSC check below decides otherwise: ECG-FM, pretrained-only checkpoint** `mimic_iv_ecg_physionet_pretrained.pt` (Hugging Face `wanglab/ecg-fm`, uploaded in commit abf3d8c, with its config `mimic_iv_ecg_physionet_pretrained.yaml`).
+  - **SHA-256:** `4d0142bcb485eb9f0c7845e0c19ff3463f6ae9d0e458eab69136efe90ceb9b7e`, computed on the downloaded file (1,090,825,421 bytes; Hugging Face revision `584219ea492cdeef2e19ffbdf9c6ecc874ba427e`). It matches the Hugging Face value. The embedder hashes the file again before every run and stops on a mismatch.
+  - **License:** MIT, confirmed from the downloaded model card (`README.md`, front matter `license: mit`; SHA-256 `7020f2ea3b77ec784e4de424d9158af370224ed853867df2d31d4c706f9872b9`). The GitHub repository `bowang-lab/ECG-FM` is MIT too. The ECG-FM paper's own text is CC BY-NC-SA 4.0, which concerns the paper, not the weights.
+  - **Code:** fairseq-signals at commit `6ffdec72fcb3c42b162ccf98e3e0842ab75d9f7b` (20 Nov 2026), clean checkout in `/sonic_home/josefernandes/src/fairseq-signals`; ecg-transform 0.1.3 and fairseq's small dependencies in `/sonic_home/josefernandes/src/fm_pylibs`. Both are put on PYTHONPATH for the job only; the project env is untouched. No Cython extension had to be built.
+  - **Loading.** torch's weights-only unpickler (the pickle holds only `OrderedDict`, `FloatStorage` and `_rebuild_tensor_v2`), the model built from the stored model config, and the state dict loaded with `strict=True`. fairseq's own checkpoint loader is not used, because it unpickles without that restriction.
+  - **Pretraining:** self-supervised only. wav2vec 2.0 masking, CMSC and random lead masking (the "WCR" objective), on 1,405,625 five-second segments of MIMIC-IV-ECG v1.0 and PhysioNet 2021 v1.0.3 (McKeen et al. 2024, arXiv:2408.05178; VERIFY). No diagnosis, code or report enters the objective.
+  - **Overlap with our cohort.** MIMIC-IV-ECG v1.0 contains every ECG we embed, so each one was seen, unlabelled, during pretraining. This is not label leakage, and it is stated as such in every report of this analysis.
+  - **Architecture.** The paper gives 12 transformer layers of width 768 (90.9 M parameters); the released YAML gives 24 layers of width 1024. The checkpoint's stored config and state dict decide. They give `wav2vec2_cmsc` with **12 layers, width 768, 12 heads**, a convolutional feature encoder `[(256, 2, 2)] × 4` (stride 16, so 156 tokens per 5 s segment) and 12 input channels: **90,883,072 parameters**, 215 tensors, loaded strict. The paper's figures hold; the YAML does not describe this checkpoint.
+- **Excluded,** because each encodes human diagnostic categories, which is the bias this analysis avoids: every fine-tuned checkpoint (including `mimic_iv_ecg_finetuned.pt`), ECGFounder (supervised on 150 diagnostic labels), and ECG–text models (trained on machine reports).
+- **Optional second model, only if time allows:** HuBERT-ECG base (Hugging Face `Edoardo-Coppola/hubert-ecg-base`; SSL-pretrained only, HuBERT with k-means pseudo-labels; CC BY-NC 4.0; 9.1 M ECGs; whether MIMIC-IV-ECG is among them is unverified).
+- **CMSC check (rule fixed by the user before the gate is declared).** The published CMSC (Oh et al. 2022, as used by ECG-FM; VERIFY) pairs the two non-overlapping halves of one recording. That is within-recording invariance, outside the method's exclusion of same-patient objectives (§7 item 14; `method_appendix_encoder.tex`). The installed fairseq-signals source decides:
+  - if the implementation pairs segments within a recording only, **ECG-FM is the primary FM**;
+  - if it pairs across a patient's recordings (by patient id), ECG-FM falls under the excluded objectives. **HuBERT-ECG base then becomes the primary FM**, and ECG-FM is reported only as an excluded-objective reference.
+  - *Pre-read of the GitHub source* (master, commit 6ffdec7; not yet the installed copy):
+    - `fairseq_signals/criterions/cmsc_criterion.py` marks as positives every pair of crops with equal `patient_id`;
+    - `fairseq_signals/data/ecg/cmsc_ecg_dataset.py` takes `patient_id` from the `.mat` key `idx`;
+    - `scripts/preprocess/ecg/preprocess.py` writes one `idx` per record row;
+    - `fairseq_signals/data/ecg/preprocess/convert_to_cmsc_manifest.py` pairs only consecutive crops of one record.
+    - So the identifier is per recording.
+  - **Answer, with file and line from the installed copy (commit 6ffdec72): within one recording. ECG-FM is the primary FM.** It agrees with the GitHub pre-read. HuBERT-ECG base stays optional.
+    - The checkpoint's config names the criterion `wav2vec2_with_cmsc` (YAML line 137) and the task `ecg_pretraining` on a `cmsc` manifest. `fairseq_signals/tasks/ecg_pretraining.py:265–266` loads `CMSCECGDataset` when the criterion name contains "cmsc". `fairseq_signals/criterions/wav2vec2_criterion.py:216` registers `wav2vec2_with_cmsc`, and lines 289–311 use the same positives as `fairseq_signals/criterions/cmsc_criterion.py:55–56, 68–87`: `target = torch.stack([p == p2 for p in p1])`, equal `patient_id` between the two crops.
+    - `fairseq_signals/data/ecg/cmsc_ecg_dataset.py:171–176` sets `patient_id` from the `.mat` key `idx` (else `patient_id`), with segment = i % 2; the collater passes it on at lines 112–113.
+    - `scripts/preprocess/ecg/preprocess.py:393–394` sets `idx` to the row index of the record table (offset per source at 398–399); line 129 writes it in `extract_wfdb`; `segment_mat` (198–231) keeps every key and writes one `_<i>.mat` per crop. `scripts/preprocess/ecg/mimic_iv_ecg_records.py:107–111` builds that table from MIMIC-IV-ECG's `record_list.csv`, one row per ECG; `scripts/preprocess/ecg/physionet2021_records.py:36` uses one row per `.mat` file.
+    - `fairseq_signals/data/ecg/preprocess/convert_to_cmsc_manifest.py:54, 67–75` groups crops by file stem and pairs consecutive crops of one record.
+    - So `patient_id` is a per-recording identifier, and the positives are crops of one recording. *Caveat:* this reads the current source; ECG-FM does not pin the fairseq-signals commit used for its pretraining.
+
+### (b) Embedding, fixed now
+
+- **ECGs.** The distinct ECGs of the 118,670 usable between-episode pairs: **178,611** (label-only count, 22 Dec). The embeddings are stored under `outputs/fm/`, keyed by study_id, never under `paper/`.
+- **Input.** The Lance waveforms: 10 s at 500 Hz, 5,000 × 12, float16 cast to float32. These are the same rows as b.
+- **Preprocessing: ECG-FM's documented inference chain,** run with its own library, `ecg-transform` 0.1.3 (the version pinned in ECG-FM's `notebooks/infer_quickstart.ipynb`):
+  1. ReorderLeads to I, II, III, aVR, aVL, aVF, V1–V6 (raise if a lead is missing);
+  2. LinearResample to 500 Hz (the identity here);
+  3. HandleConstantLeads (zero);
+  4. Standardize: per lead, over the whole 10 s before segmentation, (x − mean) / (std + 10⁻⁸) with the population std (`ecg_transform/t/scale.py:9–31`). ECG-FM's pretraining did the same per-lead z-score over the whole record before cutting it (`scripts/preprocess/ecg/preprocess.py:169–196`, `preprocess_mat`; `lead_std_divide` at line 139), which is why its YAML has `normalize: false`. The Lance waveforms are already z-scored per lead over the 10 s (`demo/preprocess_waveforms0.py`, `robust_z_score`: NaN set to 0 first, a lead with std ≤ 10⁻⁶ set to 0), so this step changes them only by float16 rounding;
+  5. SegmentNonoverlapping into 2,500-sample (5 s) segments: two segments per ECG.
+  - **Lead order.** The repository assumes the Lance order is I, II, III, aVR, aVL, aVF, V1–V6 (every builder and analysis script). The smoke test checks it physically with the limb-lead identities III = II − I, aVF = (II + III)/2, aVL = (I − III)/2 and aVR = −(I + II)/2, which catch an aVL/aVF swap. **If the identities fail, stop.**
+  - **Check result (22 Dec): the identities fail for the repository's order, and the run stopped there.** No real ECG has passed through the model. The Lance columns are in MIMIC-IV-ECG's WFDB header order, **I, II, III, aVR, aVF, aVL, V1–V6**. Three sources agree:
+    - the monolith builder stores `wfdb.rdrecord(...).p_signal` without reordering (`demo/preprocess_waveforms0.py`), and `scripts/build_lance.py` copies it unchanged;
+    - 3,000 of 3,000 randomly drawn raw headers carry this order;
+    - the identities. The stored leads are z-scored per lead, so the identities are tested scale-free: positive per-lead scales are fitted that best satisfy I − II + III = 0, 2aVR + I + II = 0, 2aVL − I + III = 0 and 2aVF − II − III = 0, and ρ is the relative residual. On the declared 1,000-ECG smoke sample (folds 0–9, seed 20261222; no flat limb lead), the header order is the best of the 720 labellings of the six limb columns for **1,000 of 1,000** ECGs (median ρ 0.012, 99th percentile 0.131; the next-best labelling fits 16 times worse at the median). The repository's order is best for **0 of 1,000** (median ρ 0.352).
+  - **Waiting for the user's go to embed with the header order.** `gonogo/fm/embed_ecgfm.py` declares the header order (`LANCE_LEADS`) and lets ReorderLeads map it to ECG-FM's order. That is ECG-FM's pretraining order, `scripts/preprocess/ecg/preprocess.py:26–27`, into which `extract_wfdb` reorders every record by its header names (lines 117–121).
+  - **Hard stops after the go (declared now, before any real ECG passes through the model).**
+    - Smoke test: the declared order must be the best positive-scale labelling in ≥ 99% of the non-degenerate ECGs, with median ρ ≤ 0.05. It is checked before the model is loaded.
+    - Full run: in every chunk of 4,096 ECGs, the declared order must fit better than the aVL/aVF swap in ≥ 99% of the non-degenerate ECGs, with median ρ ≤ 0.05.
+    - Either failure stops the job. ρ for both orders is saved for every ECG.
+  - **Outside this analysis (recorded, not acted on here).** The repository's `LEADS` constant (`anatomie/beat_action_ceiling.py`, `anatomie/signal_decoder.py` and the other builders' lists) labels Lance column 4 aVL and column 5 aVF. So b's per-lead features of these two leads (`qrs_`, `st_`, `t_`) carry swapped names. b's values, and every b statistic, are unchanged. The per-lead R² table of `anatomie/signal_decoder_report.md` and the names in `outputs/beat_action_ceiling/results.json` swap aVL and aVF. No file under `paper/` names either lead.
+- **Pooling: the documented one.** ECG-FM's `encoder_out_to_emb` (notebook): the mean over time of the final transformer layer's output (`encoder_out`, before any CMSC or quantizer head), counting only non-zero entries per dimension. The two segments' vectors are then averaged. Embedding dimension: **768**. On synthetic input the transformer output had no exact zero, so this pooling equals the plain time mean (largest difference 1.5 × 10⁻⁵, float rounding); the smoke test repeats this check on real ECGs.
+- **Inference mode.** Eval mode, no masking, fp32.
+- **Non-finite values.** The smoke test and the job stop on any non-finite input or output and report the ECGs; nothing is imputed silently.
+- **PCA.**
+  - Fitted on the embedding changes Δe = e_{t+1} − e_t of the **stable usable between-episode pairs of folds 0–9 only** (17,264 pairs; user's decision). They are disjoint from the gate's folds 10–19.
+  - Centred, not whitened, in raw embedding units. **k = 64 primary**, k = 128 sensitivity. The share of stable-change variance captured is reported.
+  - Every ECG is projected with the same loadings, fm_k = W_k′e, so Δfm_k = W_k′Δe.
+- **Then the existing pipeline, unchanged** (user-confirmed 22 Dec):
+  - target Δfm64; **state [b, fm64, m]; Z = z + A**, with the frozen A (SHA-checked); clean subset;
+  - `gain.py`'s cross-fitted R-learner with its settings unchanged (MLP base model, hidden 256, 3 seeds, logistic propensity), residuals saved;
+  - noise floor: Ledoit–Wolf shrinkage of the per-dimension-standardized stable-pair changes, on the stable pairs of the folds each statistic uses (folds 10–19 for the gate).
+  - **The b comparator:** state [b, m], Z = z + A, the existing positive-control runs of 3d/3e (`outputs/phase05/8_3d_b/gain/clean_bm_b_z+A_<code>.resid.npz`), read only.
+- **Inference: the validated one of revisions 11–12, for FM and b alike.** The percentile bootstrap is secondary.
+  - T = θ̂_A′ M θ̂_B. For the positive controls the halves are folds 10–14 and 15–19 (the reporting protocol).
+  - **Interval:** T ± 1.96 √Var(T), with the bias-corrected plug-in variance from patient bootstraps within each half (400 draws per half, as validated).
+  - **Test against 0: the CRT.** 500 null label vectors are drawn from the cross-fitted propensity π̂, with the residuals held fixed; p = (1 + #{T_k ≥ T}) / 501.
+  - **Where π̂ comes from.** The runs save ra = a − π̂, not π̂. Because a ∈ {0, 1} and 0 < π̂ < 1, π̂ = 1[ra > 0] − ra exactly. As a check, 1[ra > 0] must reproduce each run's onset count. If it does not, π̂ is refitted deterministically with `gain.py`'s logistic propensity on the same inputs, and this is reported.
+  - The b numbers are computed fresh with the same code. b's Phase 0.5 results (percentile bootstrap, 1 of 5 on folds 10–19) stay as pre-specified; the new b count belongs to this secondary analysis only.
+  - Implementation: the formula of `gonogo/part2/semisynth.py` `infer()`, applied to real-run residuals (`gonogo/fm/gate.py`, written for Step 3). The seeds are fixed and recorded.
+
+### (c) Gate: sanity criterion
+
+- **Data.** Folds 10–19, clean subset, the same inference for both representations.
+- **FM passes** if the number of the five positive controls (I44, I45, I47, I48, I49) with lower bound > 0 is **at least b's** under the same inference, **and I48 is among them**.
+- **Reported per control, for FM and b:** ψ̂² (T), the interval, the CRT p, the percentile interval (secondary), and the onset counts.
+- The decision uses k = 64; k = 128 is reported as sensitivity.
+- **If FM fails:** record "**FM less sensitive to code transitions than b**", stop, and report. That result goes in the paper as a finding extending the h result (h never beat b; 0.5a).
+
+### (d) Only if the gate passes
+
+**1. Excess over b.**
+- **Â:** a ridge regression of Δfm64 on Δb (39 dimensions, standardized per dimension). It is fitted on the stable usable pairs of folds 0–9 only, with the penalty chosen by 5-fold patient-grouped cross-validation over 10^−3 … 10^3 on those pairs, and then fixed.
+- **r = Δfm64 − ÂΔb.** It is computed per ECG as ρ = fm64 − Âb, so that Δρ = r, and ρ is the target for `gain.py`.
+- Because Â is fixed from stable pairs, a code's effect on r is the fixed linear contrast θ_fm − Âθ_b of its total effects on Δfm64 and Δb. It does not condition on a mediator.
+- **ψ̂² on r for every tested code** (state [b, fm64, m], Z = z + A, clean). The positive controls use quarters 10–14 against 15–19; every other code uses halves 0–9 against 10–19 (the 0.5c protocol).
+- **The margin Γ̂_r²** comes from the same rotation as 3e: each of the 182 rotation codes of the frozen file under z plus the other four groups, with target r.
+  - DerSimonian–Laird; Γ̂_r² = μ̂ + 1.645 τ̂, or μ̂ + 1.645 SE(μ̂) when τ̂ = 0.
+  - v_n is the bias-corrected variance (the inference of this revision); the margin from percentile-bootstrap variances is reported alongside.
+- **A candidate sub-threshold signature** is a code whose lower bound on r exceeds Γ̂_r², subject to item 5.
+
+**2. Literature tier.** These are codes whose underlying state published AI-ECG models detect without classical ECG criteria. Every reference is VERIFY. The clean-onset counts use `gain.py`'s clean subset (label-only, 22 Dec). The tier keeps codes with at least 250 clean onsets.
+
+| Code | Underlying state | Reference (VERIFY) | Clean onsets, all folds (10–14 / 15–19) | Frozen role | In the tier |
+|---|---|---|---|---|---|
+| I50 | reduced LVEF | Attia et al. 2019, Nat Med | 758 (194 / 207) | ambiguous (cardiac, ≥ 250) | yes |
+| I42 | cardiomyopathy, incl. HCM | Ko et al. 2020, JACC | 178 (38 / 39) | none (cardiac, < 250) | no |
+| I35 | aortic valve disease | Cohen-Shelly et al. 2021, Eur Heart J | 145 (31 / 41) | none (cardiac, < 250) | no |
+| E87 | potassium and other electrolyte disorders | Galloway et al. 2019, JAMA Cardiol | 3,077 (786 / 761) | R | yes |
+| D64 | other anemias | Kwon et al. 2020, Lancet Digit Health | 2,066 (517 / 550) | R | yes |
+| D50 | iron-deficiency anemia | Kwon et al. 2020, Lancet Digit Health | 817 (228 / 207) | R | yes |
+| N18 | chronic kidney disease | none given yet | 219 (44 / 50) | R | no |
+
+- **Frozen roles unchanged.**
+  - E87, D64, D50 and N18 are route codes (R). Their frozen reasons are "electrolytes, fluids, nutrition or kidney (QT, U and T waves, voltage)" and "heart rate through fever, sepsis, anaemia, bleeding or hypoxia".
+  - They are not in C0, so they never enter A or the margin.
+  - I50 keeps its ambiguous role. No tier code is in C0.
+- **Pre-declared prediction.** For the tier codes (4), the share with lower bound on r > Γ̂_r² exceeds that of the 11 C1 validation controls. This is reported descriptively, with a Fisher exact p. The per-code results are reported whatever they show.
+
+**3. Stricter negative controls.**
+- **Flagged** are the C0 codes in a category AI-ECG could plausibly detect: endocrine and metabolic (E), renal (N17–N19), hematologic (D50–D64), chronic pulmonary (J40–J47), hepatic (K70–K77), obesity (E66) and sleep apnea (G47.3).
+- **Seven codes** qualify, read from the frozen file: E04, E29, E53, E55, E74, E80 and J40. All seven are rotation codes.
+- Every other code of these categories is already in R by the frozen route rule (for example E11, E66, E87, N17, N18, D50, D64, J44, K70, K76 and G47).
+- G47.3 cannot be separated from G47, because the labels have three characters.
+- **Report** Γ̂_r² with and without the seven. The full 182-code margin stays primary.
+
+**4. Artefact check, for every hit.**
+- **Acquisition fields** of `machine_measurements.csv` (MIMIC-IV-ECG 1.0), joined on study_id only, because its ecg_time is wrong for 2.2% of ECGs:
+  - cart_id (156 carts);
+  - bandwidth (3 settings);
+  - filtering (4 settings; "<not specified>" for the 107,398 ECGs of one cart).
+- **Per pair:** "cart changed", and "filter changed" (bandwidth or filtering differs, with "<not specified>" counted as its own value).
+- **Association:** among the hit's analysis pairs, P(changed | onset) against P(changed | no onset), with the Mantel–Haenszel odds ratio stratified by setting(t+1).
+- **Rerun** the hit with Z = z + A + {cart changed, filter changed}; report ψ̂² on r and on Δfm64 under both.
+- **Projection.** The code's total effect on Δfm64 is projected with stable-pair maps fitted like Â (folds 0–9): from Δb (Â), from Δm (Â_m) and from [Δb, Δm] (Â_bm).
+  - The share explained is 1 − T(θ_fm − Âθ_x) / T(θ_fm), in the Δfm64 metric. θ_x is the code's effect on Δx, from the same pairs and state.
+  - This keeps a hit from being a black box.
+
+**5. Multiplicity.**
+- BH is applied over the CRT p-values (against 0) within each tier: positive controls, literature tier, ambiguous codes, and C1 validation controls.
+- A candidate sub-threshold signature needs **both** a lower bound on r above Γ̂_r² **and** BH q < 0.05 in its tier. *(Decided by the user, 22 Dec 2026: both requirements.)*
+
+### (e) Timing
+
+- This analysis was designed on 22 Dec 2026, after the Phase 0.5 and Part 2 results (revision 19).
+- It was motivated by the clinician's remark that deep models detect sub-threshold ECG changes.
+- It is secondary and pre-registered here, before any embedding exists. It must finish before the experiment freeze of 10 Jan 2027.
+
+### Decisions before the gate (the user, 22 Dec 2026; recorded before the gate ran)
+
+1. **Lead order.** The ECGs are embedded and analysed with the header order I, II, III, aVR, aVF, aVL, V1–V6, reordered to ECG-FM's expected order, as in the extraction.
+2. **The gate runs exactly as declared in (b) and (c):** raw-unit PCA, **k = 64 primary**, k = 128 sensitivity, folds 10–19, clean subset, the corrected inference, b computed with the same code.
+3. **One exploratory variant, pre-declared here:** PCA on the **per-coordinate standardized** stable-pair changes, k = 64.
+   - Each of the 768 coordinates of Δe is divided by its standard deviation over the same fitting set (the 17,264 stable usable pairs of folds 0–9). The PCA is the centred PCA of these standardized changes. Every ECG is projected as fm = W′(e / s), with s the vector of those standard deviations.
+   - It **cannot change the gate's outcome**. The declared rule is applied to it only for reporting.
+   - Both variants are reported side by side, whatever they show.
+   - If only the exploratory variant passes, that is recorded as a **hypothesis, not a finding**.
+4. **The two-scale structure is recorded** (Execution, step 4). About 80 high-variance coordinates (standard deviation 26–40) stand against about 690 low-variance ones (≤ 0.3). The declared raw-unit PCA is driven by the first block; on its fitting set, k = 64 captures 92.1% of the stable-change variance.
+5. **Data quality: 7 cross-patient duplicate recordings.** Seven pairs of study_ids, each pair filed under two different patients, have byte-identical raw waveform files in MIMIC-IV-ECG 1.0. Their b and their FM embedding are identical, and 22 usable pairs touch them. **No exclusion.** This is recorded as a data-quality observation for the Data section's appendix.
+6. **Lead-name audit, report only.** No value and no frozen file changes. A name-correction map goes to `gonogo/lead_name_fix.json`, for later use when generating paper text; it is not applied to existing outputs. A note for the writing session goes to `outputs/fm/NOTE_for_writing_session.md`. `paper/` is not touched.
+
+**Lead-name audit (item 6; done 22 Dec, report only; no value or frozen file changed).** In every MIMIC-derived output the name aVL means aVF and vice versa. The map is `gonogo/lead_name_fix.json`; the note for the writing session is `outputs/fm/NOTE_for_writing_session.md`.
+- **Outputs that name the two leads:**
+  - b's feature names (`qrs_`, `st_`, `t_` of aVL/aVF) in `outputs/gonogo_part1/b.npz` and in every gain.py JSON with per-dimension effects on b: Phase 0 (`outputs/gonogo_part1/{gain, gain_pmlp, gain_v1_incl_same_episode, task1_labelsets, task2_metadata}`) and Phase 0.5 (`outputs/phase05/{4b_references, 4b_rev8, 7_intra_gain, 8_3d_b, 9_3e_b}`). This includes the positive controls and J06.
+  - `outputs/part2/latent/calibration_b.json`;
+  - `outputs/beat_action_ceiling/results.json`;
+  - `outputs/signal_decoder/signal_decoder.json` and the per-lead R² table of `anatomie/signal_decoder_report.md`;
+  - the morphology figures and `dyn_test_selected_pairs.csv` in `outputs/signal_decoder/morphology{,_decoy}` (8 of 12 pairs show a panel labelled aVL or aVF);
+  - `papel/appendix.tex` (lines 349, 351, 356).
+  - Nothing under `paper/` names either lead (read-only search).
+  - Not affected: the CPSC, PTB-XL and CSN tables, whose builders reorder by header names.
+- **Per-lead clinical statements and their corrected form.**
+  - *J06, Phase 0.5 3d, residual after z: "HR up, lateral T waves flatter, right-precordial QRS smaller."* **Unchanged.** The significant T-wave decreases are in I, II and V4–V6 (−0.08 to −0.16 SD), with aVR rising reciprocally. aVL and aVF are both −0.06 SD and not significant under either name. The QRS decrease is largest in V1–V2 (−0.16, −0.15) and present in most leads, including aVF (−0.12, stored as aVL); the true aVL is −0.08, not significant.
+  - *I50, the same table: "lateral T-wave inversion."* **The wording changes; the conclusion does not.** The T wave falls in I (−0.18), II (−0.17), aVF (−0.13; stored under the name aVL) and V2–V6 (to −0.19), with aVR rising reciprocally; the true aVL is −0.05 and not significant. Corrected: "inferolateral T-wave flattening". `t` is the signed T extreme, so "inversion" overstates it. It remains a plausible repolarization effect.
+  - *I21 resolution, section 1.1: "lateral T waves +0.25 SD."* **Unchanged.** The value comes from V4–V6 (+0.25, +0.26, +0.24). The true aVL and aVF are +0.10 and +0.12.
+  - *Signal-decoder morphology (`papel/appendix.tex`).* Read aVF where the text says aVL: "tall R waves in aVF and V5 give way to broad negative complexes in III and aVF", and the decoy reproduces the change "in III and aVF". "QRS inversion in III, aVL and aVF" names the same set and stays. The conclusions are unchanged, and the corrected leads are inferior, which fits that pair's I21 onset.
+  - *Signal-decoder per-lead R² table:* the column headers aVL and aVF are swapped; no sentence depends on them.
+- **The key question.** No lateral or inferior conclusion rests on aVL or aVF alone. The only statement that used a swapped lead is I50's "lateral", which becomes inferolateral.
+
+**Implementation of the gate, fixed before it ran** (`gonogo/fm/gate.py`):
+- **FM residual runs.** `gonogo/part1/gain.py`'s `run_one` is called unchanged, with the FM projection passed through gain.py's h channel. Its state "bhm" is then exactly [b, fm, m], and its target "h" is Δfm, z-scored per dimension over the analysis pairs like every target.
+  - Z = z + A, with the frozen file SHA-checked; clean subset; the five positive controls.
+  - gain.py's defaults: 3 seeds, hidden 256, logistic propensity, 1,000 of its own CRT draws (not used by the gate).
+  - Residuals are saved under `outputs/fm/gate/<variant>/`.
+  - The analysis pairs must equal those of b's runs, code by code (asserted).
+- **Inference.** `gonogo/part2/semisynth.py`'s `infer()`, unchanged:
+  - the residuals in raw units (ry × the saved sd);
+  - M = the Ledoit–Wolf precision of `gonogo/phase05/psi2.py`'s `metrics` on the representation's raw stable-pair changes, over the stable usable pairs of folds 10–19;
+  - quarters 10–14 against 15–19; 400 patient bootstraps per quarter; 500 CRT draws from π̂ = 1[ra > 0] − ra.
+  - π̂ is checked first: 1[ra > 0] must reproduce each run's onset count, or π̂ is refitted and this is reported.
+  - The generator seed is 20261222 + 100 × the code's index in (I44, I45, I47, I48, I49), the same for every representation, so the bootstrap draws are paired across representations.
+- **b** is b's 3d/3e residual runs (`outputs/phase05/8_3d_b/gain/clean_bm_b_z+A_<code>.resid.npz`), read only, through the same inference.
+- **Variants:** `raw64` (primary), `raw128` (sensitivity), `std64` (exploratory).
+- **Gate:** FM passes if the number of controls with T − 1.96 √Var(T) > 0 under `raw64` is at least b's, and I48 is among them.
+
+### Decisions before (d) (the user, 22 Dec 2026; recorded before anything in (d) ran)
+
+The user's go for (d) came on 22 Dec, after the gate passed. Items 1–3 are the user's. Item 4 fixes the implementation before anything runs; where the declaration left a detail open, the choice is mine and is marked †.
+
+1. **Interpretation rule for hits on the excess r.**
+   - For each hit (lower bound on r > Γ̂_r² and BH q < 0.05 in its tier; (d) 5), the code's effect on Δfm64 is projected onto Δb and Δm jointly, with the stable-pair linear map Â_bm (folds 0–9; (d) 4). Reported: the share of the effect's ψ² explained, 1 − T(θ_fm − Â_bm θ_bm) / T(θ_fm).
+   - **Classes, fixed now:**
+     - **"classical measurement missing from b"**: the share explained by [Δb, Δm] is at least 50%;
+     - **"candidate sub-threshold signature"**: the share is below 50%, and the artefact check (cart or filter change added to Z) leaves it a hit.
+   - **I44 and I45 get this reading explicitly: the PR interval is in m, not in b.** m holds 12 machine measurements (hr, pr, qrs, qt, qtc, the P, QRS and T axes, p_missing). b holds 39 beat features (hr, rr_irr, qrs_width, and per lead the QRS, ST and T values) and no PR. An I44 or I45 excess over b that [Δb, Δm] explains is read as a conduction interval that m measures and b does not. Their projection shares are reported whatever their hit status.
+2. **Also reported in (d). All are pre-declared as reporting; none changes a decision.**
+   - **The FM's own margin Γ̂² on Δfm64**: raw64 (k = 64), the same 182-code rotation, target Δfm64, state [b, fm64, m], Z = z + the other four groups. The five positive controls and the 11 C1 validation controls are compared against it, as 0.5c did for b.
+   - **The I49 contrast.** b's point estimate is positive (+0.563, CRT p 0.006), and all three FM variants are at or below 0 (raw64 −0.101). The report gives one sentence on the likely mechanism: the embedding is the time mean of the transformer's tokens over each 5 s half, and CMSC trains the two halves of a recording to agree, so beat order, and with it RR irregularity, is averaged out. Nothing new is run for it.
+3. **(d) runs as declared:** (1) the excess r with Γ̂_r² by rotation; (2) the literature tier (I50, E87, D64, D50); (3) the stricter negative controls with and without the seven flagged C0 codes; (4) the artefact check and the projections; (5) BH within each tier.
+4. **Implementation, fixed before anything in (d) ran** (`gonogo/fm/excess.py`; outputs under `outputs/fm/excess/`).
+   - **Maps.** Three ridge regressions, all fitted on the same 17,264 stable usable pairs of folds 0–9 that the PCA used: Â (Δb → Δfm64), Â_m (Δm → Δfm64) and Â_bm ([Δb, Δm] → Δfm64).
+     - Inputs are centred and divided by their SD on that set. The target, Δfm64, is in raw units and centred. The intercept is dropped afterwards; a constant cancels in the R-learner.
+     - † The penalty is one λ shared by the 64 outputs. The objective is ‖Y − XB‖² + λ‖B‖², with sums, not means.
+     - † The grid is 10^−3, 10^−2.5, …, 10^3 (13 values). The 5 patient-grouped CV folds are the project folds {0, 1}, {2, 3}, {4, 5}, {6, 7} and {8, 9}; the folds are patient-level.
+     - † The criterion is the held-out squared error summed over the 64 outputs, with ties going to the larger λ. The map is then refitted on all 17,264 pairs. The CV curves and the in-sample and held-out R² are reported.
+   - **ρ = fm64 − B b per ECG**, with B = Â in raw b units, so that Δρ = r exactly. ρ is passed to `gain.py` as target "r"; fm64 enters the state through the h channel, as in the gate, so the state "bhm" is [b, fm64, m]. `gain.py` is unchanged. The hashes of B and ρ are stored with the runs.
+   - **Runs:** `gain.py`'s `run_one` with the gate's settings, clean subset, the frozen file SHA-checked; written to `outputs/fm/excess/gain/`.
+     - Target r, Z = z + A: the 28 tested codes. They are the 5 positive controls; the 9 ambiguous codes I10, I12, I25, I27, I50, I69, I73, I85 and I95; the 11 C1 validation controls; and E87, D64 and D50. I50 is in both the ambiguous codes and the literature tier.
+     - Target r and target Δfm64, Z = z + rot<g>: the 182 rotation codes.
+     - Target Δfm64, Z = z + A: the 23 tested codes other than the positive controls. The positive controls' gate runs in `outputs/fm/gate/raw64` are read, not rerun.
+     - † Targets Δb and Δm, with the same state and Z = z + A, for every tested code, for the projections. The projections are computed for every tested code because the tables carry the column; the class applies to hits only.
+     - The analysis pairs of a code must be identical across its targets (asserted).
+   - **Inference:** the gate's, through `semisynth.infer`, unchanged.
+     - Positive controls use quarters 10–14 against 15–19, with M from the stable usable pairs of folds 10–19. Every other code, tested or rotation, uses halves 0–9 against 10–19, with M from folds 0–19.
+     - M is the Ledoit–Wolf precision of `psi2.metrics` on the raw stable-pair changes of the target (r or Δfm64).
+     - 400 bootstraps per half, and 500 CRT draws from π̂ = 1[ra > 0] − ra, which is checked against the onset count.
+     - The seed is 20261222 + 100 × the code's index in one fixed list, the same for every target. The list starts with the five positive controls at their gate indices; then come the ambiguous codes, the C1 controls, E87, D64 and D50, and the rotation codes in frozen-file order.
+   - **The percentile-bootstrap variance reported alongside** is 0.5c's own statistic (`gamma_b.py`'s `psi2_code`: 1,000 whole-sample patient bootstraps, seed 0). This makes the FM margin directly comparable with b's Γ̂² = 0.0135.
+   - **Margins.** DerSimonian–Laird on (T_n, v_n) over the rotation codes with finite T and v_n > 0 gives Γ̂_r² (target r) and Γ̂² (target Δfm64).
+     - Each is computed with v_n = the bias-corrected variance (primary) and with the 0.5c bootstrap variance (alongside).
+     - Each is computed on all 182 codes (primary) and without the seven flagged codes.
+     - † The seven are also reported one by one against the margin computed without them (lower bound against Γ̂²); report only.
+     - † Comparator, report only: b's margin, positive controls and C1 controls, recomputed with the corrected inference from the existing 3d/3e residuals (read only).
+   - **Hit (candidate):** the lower bound on r, T − 1.96 √Var(T), exceeds Γ̂_r² (182 codes, bias-corrected), and BH q < 0.05 within the tier. † I50 belongs to two tiers, so it needs q < 0.05 in both.
+   - **BH** (`gain.py`'s `bh`) is applied over the CRT p-values on r within each tier: positive controls (5), literature tier (4), ambiguous codes (9) and C1 controls (11). The same is reported for Δfm64.
+   - **Pre-declared prediction.** The share of literature-tier codes with lower bound on r > Γ̂_r² is compared with that of the 11 C1 controls. † Fisher exact p, one-sided (the tier greater), with the two-sided p alongside.
+   - **Artefact check, for every hit.**
+     - `machine_measurements.csv` is joined on study_id. † An ECG absent from the file gets the value "<absent>", and a missing field gets "<missing>"; the counts are reported.
+     - Cart changed: cart_id differs. Filter changed: bandwidth or filtering differs, with "<not specified>" counted as its own value.
+     - The Mantel–Haenszel odds ratio of "changed" against onset among the hit's analysis pairs, stratified by setting(t+1), with † the Robins–Breslow–Greenland 95% CI.
+     - The hit is rerun with Z = z + A + {cart changed, filter changed}: two 0/1 columns, passed through `gain.py`'s extra-column slot. Targets r and Δfm64; ψ̂² is reported under both Z.
+     - † "Leaves it a hit" means: under the augmented Z, the lower bound on r still exceeds Γ̂_r² (unchanged), and the rerun's CRT p, put in place of the original in its tier, still gives BH q < 0.05.
+   - **Projections.** θ_x per half comes from the Δx run, in raw units, and θ_fm per half from the Δfm64 run, on the halves or quarters of the code's protocol.
+     - share_x = 1 − T(θ_fm − Â_x θ_x) / T(θ_fm), in the Δfm64 metric (the M of the Δfm64 statistic), for x = b, m and [b, m].
+     - † If T(θ_fm) ≤ 0, the share is undefined and reported as such. A hit with an undefined share is "unclassified".
+   - † **One label besides the user's two:** a hit with a share below 50% that the artefact check does not leave a hit is **"acquisition-confounded (not a candidate)"**.
+
+### Execution (revision 20)
+
+1. Checkpoint download and fairseq-signals install (the user; network). **Done 22 Dec.**
+2. The CMSC check on the installed source; the SHA-256, license, Standardize and architecture recorded above. **Done 22 Dec.**
+3. **Checks before the go, done 22 Dec. No real ECG passed through the model.**
+   - Smoke step 1, the lead-order check on the declared sample: it fails for the repository's order, so the run **stopped** ((b), "Lead order").
+   - Model checks on synthetic input (N(0, 1), 128 ECGs): weights-only load, `strict=True`, output (128, 768), no non-finite value, no exact zero, identical on a rerun (the forward is deterministic, so no masking is active).
+   - Throughput on one RTX 3090 Ti: the model, fp32, 333 ECGs/s; the loader with Lance reads and ecg-transform, 8 workers, about 1,100 ECGs/s. The model bounds the run: about 9 min for 178,611 ECGs. The job asks for 1 h on `gorgonas_dev`.
+   - Code: `gonogo/fm/embed_ecgfm.py` and `gorgonoid/embed_ecgfm.sbatch`.
+4. **Smoke test and extraction, run by the user on gorgona10 on 22 Dec with the header order (the go). Both passed.**
+   - Smoke (`outputs/fm/smoke/smoke_report.json`, 1,000 ECGs of folds 0–9): lead order passed (header order best of 720 for 1,000 of 1,000; median ρ 0.012); SHA-256 checked; strict load; output (1,000, 768); no non-finite value; transformer output 156 × 768 per segment with no exact zero, so the pooling equals the plain mean (largest difference 1.5 × 10⁻⁵); identical on a rerun; 302 ECGs/s.
+   - Extraction (job 103312, 10.9 min, 273 ECGs/s): `outputs/fm/ecgfm_emb.npz` (rows, study_id, emb 178,611 × 768 float32, limb_rho) and `outputs/fm/ecgfm_emb.json` (provenance). Every one of the 44 chunks passed the lead-order stop (declared order better than the aVL/aVF swap in ≥ 99.95% of each chunk; median ρ 0.012).
+   - Checked afterwards: the rows are exactly the 178,611 ECGs of the usable pairs; study_id matches the Lance column and is unique; no non-finite value; no constant dimension; the smoke and full runs agree on the same 1,000 ECGs (largest relative difference 1.4 × 10⁻⁶). Label-free sanity check: the centred cosine between a usable pair's two ECGs (same patient) has median 0.27, against 0.0001 for random pairs of different patients.
+   - **Observations after extraction (recorded only; the design is unchanged):**
+     - *Lead check, per ECG.* 1 ECG has a flat limb lead (row 114264). In 12 ECGs the declared order does not fit better than the swap, but both fit badly (ρ 0.27–0.57 under either order): noisy limb leads, not a swapped order. They are embedded like every other ECG.
+     - *Duplicate recordings in MIMIC-IV-ECG.* 7 pairs of ECGs have identical embeddings because their waveforms are identical: the raw `.dat` files are byte-identical under two study_ids of two different patients, at the same clock time on different (shifted) dates. This is in the source, not our pipeline, and b carries the same duplicates. 22 usable pairs touch these 14 ECGs. No exclusion rule was declared, so they stay in.
+     - *Two scales of variance.* About 80 of the 768 coordinates vary with standard deviation 26–40 across ECGs; the other ~690 vary with standard deviation ≤ 0.3 (median 0.07). The covariance eigenvalues drop from 793 at rank 79 to 0.41 at rank 80. Standardized per coordinate, the embedding needs 90 components for 90% of its variance and 414 for 99%. The declared PCA is centred and not whitened, in raw units, so it is driven by the ~80 high-variance coordinates. On its fitting set (17,264 stable usable pairs of folds 0–9), **k = 64 captures 92.1% of the stable-change variance** (the share (b) says is reported); 62 components reach 90%, 79 reach 99.99%. Components 81–128 of the k = 128 sensitivity come from the low-variance block.
+5. **The gate (c) only.** The user's go came on 22 Dec, with the decisions above. **Run 22 Dec (`gonogo/fm/gate.py`, 344 s; `outputs/fm/gate/gate.{json,md}`). Outcome: PASS.**
+
+   | Code | Onsets (10–14 / 15–19) | b: ψ̂² [interval], CRT p | raw64 (primary) | raw128 (sensitivity) | std64 (exploratory) |
+   |---|---|---|---|---|---|
+   | I44 | 48 / 42 | −0.016 [−0.809, +0.777], 0.535 | **+0.440 [+0.053, +0.826]**, 0.004 | **+0.594 [+0.012, +1.175]**, 0.006 | **+0.453 [+0.101, +0.805]**, 0.002 |
+   | I45 | 48 / 52 | −0.393 [−0.921, +0.135], 0.998 | +0.349 [−0.039, +0.736], 0.004 | +0.595 [−0.001, +1.191], 0.004 | **+0.359 [+0.006, +0.712]**, 0.002 |
+   | I47 | 78 / 74 | +0.458 [−0.015, +0.931], 0.002 | **+0.248 [+0.021, +0.474]**, 0.004 | +0.465 [−0.042, +0.973], 0.002 | **+0.341 [+0.058, +0.625]**, 0.002 |
+   | I48 | 204 / 210 | **+0.927 [+0.591, +1.264]**, 0.002 | **+0.238 [+0.105, +0.372]**, 0.002 | **+0.927 [+0.605, +1.249]**, 0.002 | **+0.223 [+0.097, +0.350]**, 0.002 |
+   | I49 | 34 / 43 | +0.563 [−0.369, +1.495], 0.006 | −0.101 [−0.515, +0.313], 0.749 | −0.216 [−0.907, +0.476], 0.834 | +0.053 [−0.364, +0.470], 0.381 |
+
+   - Bold: lower bound > 0. Controls with a lower bound > 0: **b 1 (I48)**; **raw64 3 (I44, I47, I48)**; raw128 2 (I44, I48); std64 4 (I44, I45, I47, I48).
+   - **Declared rule on raw64: 3 ≥ 1 and I48 is among them, so FM passes.** The k = 128 sensitivity and the exploratory std64 meet the same rule, so the outcome does not hinge on a variant. The primary passes, so the "hypothesis only" clause for std64 does not apply.
+   - b's fresh count under the corrected inference, 1 of 5 (I48), equals its Phase 0.5 count (percentile bootstrap, 1 of 5). Phase 0.5's b numbers stand; this one is secondary.
+   - The percentile intervals (secondary) are in `gate.md`. Their lower bounds are above 0 for b: I48; raw64: I48; raw128: I48; std64: I44, I47, I48.
+   - **Checks.** π̂ = 1[ra > 0] − ra reproduced every run's onset count exactly, so nothing was refitted. Every representation used the same analysis pairs per code (asserted). raw128's I48 ψ̂² (0.9273) matching b's (0.9271) is a coincidence: different residual files (128 against 39 dimensions) and different variances.
+   - **Reading notes (no rule change).**
+     - The gate's rule counts controls. ψ̂² values of representations with different dimensions (39, 64, 128) are not directly comparable, so b's larger I48 ψ̂² does not contradict the count.
+     - b alone carries I49 (RR irregularity) above 0 in its point estimate, though its interval includes 0; all three FM variants are at or below 0 there.
+     - The FM noise floors have Ledoit–Wolf shrinkage of about 0.42, against 0.0024 for b. Principal components are nearly uncorrelated on the stable pairs, so their standardized covariance is already close to the identity that LW shrinks toward.
+   - Projection shares on the fitting set: raw64 0.921, raw128 1.000, std64 0.811 (of the standardized variance).
+   - Stop here. Part (d) runs only with the user's go.
+6. **(d).** The user's go came on 22 Dec, with the decisions above ("Decisions before (d)"), recorded before anything in (d) ran. **Run 22 Dec** (`gonogo/fm/excess.py`; full tables in `outputs/fm/excess/excess.{md,json}`). The interactive allocation 103313 ended after 28 + about 100 runs; job 103318 (gorgona5, `gorgonoid/fm_excess.sbatch`) ran the rest in four run-only shards and then the final step. The code changes after the declaration (parallel shards, run order, map reuse, reading only complete runs, cache saves) do not touch any statistic. All 471 declared runs finished; no failure; every rotation code had onsets in both halves (none dropped); the analysis pairs were identical across targets for every code (asserted); π̂ reproduced every onset count.
+   - **Maps** (folds 0–9 stable usable pairs, 17,264): Â λ = 1000, Â_m λ = 31.6, Â_bm λ = 1000. λ = 1000 is the grid's upper edge, but the CV curves are flat: every λ is within 0.09% of the best. **The maps are weak.** R² in raw Δfm64 units: Â 0.013 in-sample and 0.008 held-out; Â_m 0.012 and 0.010; Â_bm 0.021 and 0.015. Observation, outside the declaration: per Δfm64 component, the median R² of Â_bm is 0.02 (at most 0.07). In reverse, Δfm64 explains at most 11% of any Δb feature (hr, T waves) and 14% of Δpr or Δqtc, out of sample. A shuffled pairing gives R² −0.011, so the rows line up. Hence r is nearly Δfm64.
+   - **Margins** (DerSimonian–Laird, τ̂ = 0 throughout, so Γ̂² = μ̂ + 1.645 SE):
+
+     | Target | All 182 codes, bias-corrected (primary) | All 182, 0.5c bootstrap | Without the 7 flagged, bias-corrected | Without the 7, 0.5c bootstrap |
+     |---|---|---|---|---|
+     | r (Γ̂_r²) | **0.0084** (μ̂ 0.0047, SE 0.0022) | 0.0106 | 0.0086 | 0.0108 |
+     | Δfm64 (the FM's own Γ̂²) | **0.0094** (μ̂ 0.0056, SE 0.0023) | 0.0115 | 0.0096 | 0.0117 |
+     | Δb (comparator) | 0.0115 (μ̂ 0.0081, SE 0.0020) | **0.0135** (= the pre-specified 0.5c margin, reproduced exactly) | 0.0115 | 0.0136 |
+
+   - **Hits** (lower bound on r > Γ̂_r² and BH q < 0.05 within the tier). ψ̂² on r [interval], CRT p, BH q; the share of the Δfm64 ψ² explained by Δb / Δm / [Δb, Δm]; the artefact check; the class:
+
+     | Code | Tier | ψ̂² on r | Share Δb / Δm / [Δb, Δm] | Artefact check: MH OR cart; filter (95% CI); ψ̂² under z + A + acq, r and Δfm64 | Class (declared rule) |
+     |---|---|---|---|---|---|
+     | I44 | positive | +0.441 [+0.059, +0.822], p 0.002, q 0.003 | 3% / −6% / −2% | 1.38 (0.93, 2.04); **1.63 (1.22, 2.19)**; r +0.425 [+0.048, +0.801], Δfm64 +0.418; still a hit (q 0.003) | candidate sub-threshold signature |
+     | I48 | positive | +0.179 [+0.068, +0.290], p 0.002, q 0.003 | 27% / 23% / 36% | 1.19 (0.99, 1.42); 1.00 (0.86, 1.16); r +0.175 [+0.064, +0.286], Δfm64 +0.238; still a hit | candidate sub-threshold signature |
+     | E87 | literature | +0.039 [+0.024, +0.054], p 0.002, q 0.008 | 19% / 22% / 27% | **1.13 (1.02, 1.24)**; **1.10 (1.01, 1.19)**; r +0.038 [+0.023, +0.053], Δfm64 +0.047; still a hit (q 0.008) | candidate sub-threshold signature |
+     | I95 | ambiguous | +0.031 [+0.010, +0.051], p 0.002, q 0.009 | 4% / 6% / 13% | 1.13 (1.00, 1.28); 1.07 (0.97, 1.19); r +0.033 [+0.013, +0.053], Δfm64 +0.033; still a hit (q 0.009) | candidate sub-threshold signature |
+
+   - **Not hits.**
+     - Positive controls: I45 (+0.367 [−0.018, +0.753], q 0.003), I47 (+0.168 [−0.027, +0.363], q 0.012) and I49 (−0.095, p 0.749).
+     - Literature tier: I50 (+0.030 [−0.005, +0.066], q 0.084 here and 0.094 among the ambiguous codes), D64 (+0.002) and D50 (+0.005).
+     - Ambiguous codes: I12 and I27 have q < 0.05 and q 0.054 respectively, with lower bounds +0.006 and +0.003, both below Γ̂_r². I10, I25, I69, I73 and I85 are null.
+     - **C1 controls: none**, on r or on Δfm64. The largest is Z96, +0.046 [−0.002, +0.094] (q 0.263).
+   - **Literature tier, pre-declared prediction:** lower bound on r > Γ̂_r² for 1 of 4 tier codes (E87) against 0 of 11 C1 controls. Fisher exact p = 0.267 (one-sided, and the same two-sided): in the predicted direction, not significant.
+   - **Stricter negative controls.** None of the seven flagged codes has a lower bound above the margin computed without them, on r or on Δfm64. Removing them moves Γ̂_r² from 0.0084 to 0.0086. E80 is significantly negative on both (r −0.479 [−0.813, −0.146]): its two halves point in opposite directions. For reference, 3 of the 182 rotation codes have a lower bound on r above Γ̂_r² (S40, N50, S72), 4 on Δfm64 (also T84), and 2 for b against its corrected margin (L40, M11).
+   - **The FM's own margin, as in 0.5c** (reporting only; no decision changes).
+     - Positive controls on Δfm64 above Γ̂² = 0.0094 (corrected interval): **3 of 5 (I44, I47, I48)**. With 0.5c's own protocol (percentile lower bound against the 0.5c-variance Γ̂² = 0.0115): **1 of 5 (I48)**, which is b's 0.5c count.
+     - C1 controls on Δfm64: **0 of 11** under either protocol.
+     - The b comparator under the corrected inference: I48 clears b's corrected margin (0.0115), and so does one C1 control, **J06** (+0.060 [+0.012, +0.109]); J06 is b's known post-z residual (Phase 0.5, 3d). This is a comparator only: b's pre-specified 0.5c result (percentile protocol, J06 not clearing) stands.
+   - **I44 and I45 (PR is in m, not in b).**
+     - I44 is a hit, and [Δb, Δm] explains none of its Δfm64 effect (−2%; Δm alone −6%). The stable-pair map carries almost nothing of a PR or QRS change into FM coordinates (Δfm64 explains 14% of Δpr), so this does not show that I44's FM signal is something other than conduction.
+     - I45 is not a hit. Its Δfm64 effect is 36% explained by [Δb, Δm], almost all through Δm (38%), which fits a conduction interval measured in m.
+   - **I49 contrast** (gate numbers; nothing new run). b +0.563 [−0.369, +1.495], CRT p 0.006, against raw64 −0.101 [−0.515, +0.313], p 0.749 (raw128 −0.216; std64 +0.053); on r −0.095, p 0.749. The likely mechanism: ECG-FM's embedding is the time mean of its tokens over each 5 s half, and CMSC pretraining makes the two halves of a recording agree, so beat order, and with it the RR irregularity of premature beats, is averaged out before the code effect is measured.
+   - **Reading notes (no rule change; the declared classes stand as computed).**
+     - **The class rule fails its positive controls.** It puts I48 in "candidate sub-threshold signature". Yet I48's classical signature (RR irregularity, b's rr_irr) carries b's largest effect of any code (ψ̂² 0.927), and it puts I44 there too, whose signatures (PR, QRS duration) are in m. The projection share is capped by how well a linear map fitted on stable pairs translates b and m into FM coordinates, and that translation carries 1–2% of Δfm64's variance. A share below 50% therefore does not distinguish a sub-threshold signature from a classical change the map cannot carry. **So "candidate sub-threshold signature" for E87 and I95 is not evidence that ECG-FM sees something classical measurements miss.** It says only that their excess over b is not explained by the stable-pair linear co-variation of b and m with the FM.
+     - Acquisition: onsets of I44 (filter) and of E87 (cart and filter) go with acquisition changes more often than non-onsets. Adding both indicators to Z changes ψ̂² on r and on Δfm64 by at most 0.02 for any hit, so they do not explain the hits.
+     - r and Δfm64 give nearly the same ψ̂² for every code (for example I44 0.441 against 0.440), as expected from the weak Â. "Excess over b" here means excess over the part of b that is linear in stable-pair changes.
+     - Shares far outside 0–100% (K80, N40, J06, G43, I85) belong to codes with T(θ_fm) near 0, where the ratio has no meaning. Every such code is a non-hit.
+   - Stop here, as instructed. `paper/` untouched; nothing compiled.
+7. **Report only, before the 10 Jan 2027 freeze** (the user, 22 Dec 2026; recorded before anything in this step ran). Nothing here changes a decision.
+   1. **The class rule carries no interpretation.** The projection-share rule ("Decisions before (d)", item 1) cannot separate classical from sub-threshold changes in this analysis. The stable-pair maps are weak (R² about 1–2% of Δfm64), and the rule labels the positive controls I44 and I48 "candidate sub-threshold signature" too. The classes of step 6 stay as computed, but they carry no interpretation. No replacement rule is adopted.
+   2. **Direct classical readout** for the four hits (I44, I48, E87, I95), the two near misses (I12, I50), and D64 and D50, the literature-tier codes not yet run on b alongside E87. It is descriptive and decides nothing.
+      - **Runs:** the existing `gain.py` runs of (d) with targets Δb and Δm (`outputs/fm/excess/gain/clean_bhm_{b,m}_z+A_<code>`). They have the same analysis pairs as Δfm64 and r (asserted), state [b, fm64, m], Z = z + A and the clean subset. No new `gain.py` run. † The state includes fm64 at t, like every (d) run; b's own Phase 0.5 runs (state [b, m]) do not exist for E87, D64 or D50.
+      - **ψ̂² on Δb and on Δm:** the corrected inference of (d), unchanged. Positive controls use quarters 10–14 against 15–19, with M from folds 10–19; the other codes use halves 0–9 against 10–19, with M from folds 0–19. M is the Ledoit–Wolf precision of the raw stable-pair changes of b and of m respectively. 400 bootstraps per half; 500 CRT draws; the code's (d) seed. ψ̂² on Δfm64 and on r are read from step 6.
+      - **Per-feature effects:** θ_k = Σ(a − π̂) r̃_k / Σ(a − π̂)², in SD units of the feature's change over the code's analysis pairs (`gain.py`'s convention, as in the Phase 0.5 per-lead statements), on the code's folds: 10–19 for the positive controls, 0–19 for the others. † 95% interval θ ± 1.96 SE, with the SE from 1,000 patient bootstraps (seed 0) over the same folds.
+      - **Features (30):** b's hr, rr_irr and qrs_width; m's pr, qrs (duration) and qtc; b's ST and T features of the 12 leads, under their true lead names (`gonogo/lead_name_fix.json`: the stored aVL is aVF, and vice versa). † A feature is marked when its interval adjusted by Bonferroni over the 30 features (θ ± 3.14 SE, z = Φ⁻¹(1 − 0.025/30)) excludes 0.
+   3. **Summary table,** one row per code. It gives ψ̂² with interval on Δfm64, r, Δb and Δm (CRT p for Δb and Δm); the three features with the largest |θ| among the 30, with intervals; and a one-line reading by this rule (†, my operationalization):
+      - **"classical signature visible in b/m"** if the lower bound of ψ̂² on Δb or on Δm is above 0, or if at least one of the 30 features has a Bonferroni-adjusted interval excluding 0;
+      - otherwise **"detected by FM, no classical feature moves"** if the lower bound of ψ̂² on Δfm64 is above 0. This reading was not pre-declared in revision 20, and it is labelled so wherever it appears;
+      - otherwise **"no effect"**.
+   4. Then stop. `outputs/fm/NOTE_for_writing_session.md` gets the gate result, the (d) result, the failed class rule and this readout, in a few plain sentences. `paper/` is untouched, and nothing is compiled. **After this step the FM analysis is closed for the paper. No new FM analysis after 10 Jan 2027.**
+   5. **Result** (22 Dec; `gonogo/fm/readout.py`, CPU only, no new `gain.py` run; `outputs/fm/readout/readout.{md,json}`). For every code, the four targets had identical analysis pairs (asserted). θ is in SD units; † marks a Bonferroni-adjusted interval that excludes 0; lead names are true.
+
+      | Code | ψ̂² Δfm64 | ψ̂² r | ψ̂² Δb, CRT p | ψ̂² Δm, CRT p | Top three features by \|θ\| | Reading |
+      |---|---|---|---|---|---|---|
+      | I44 | +0.440 [+0.053, +0.826] | +0.441 [+0.059, +0.822] | −0.172 [−1.168, +0.825], 0.776 | **+1.745 [+0.723, +2.767]**, 0.002 | pr +0.73 [+0.30, +1.16]†; qrs duration (m) +0.72 [+0.31, +1.14]†; st_I −0.53 [−0.88, −0.18] | classical signature visible in b/m |
+      | I48 | +0.238 [+0.105, +0.372] | +0.179 [+0.068, +0.290] | **+0.904 [+0.568, +1.240]**, 0.002 | **+1.602 [+1.085, +2.118]**, 0.002 | rr_irr +0.75 [+0.60, +0.89]†; hr +0.64 [+0.50, +0.78]†; st_II −0.30 [−0.43, −0.18]† | classical signature visible in b/m |
+      | E87 | +0.047 [+0.031, +0.064] | +0.039 [+0.024, +0.054] | **+0.068 [+0.048, +0.089]**, 0.002 | **+0.054 [+0.036, +0.073]**, 0.002 | hr +0.19 [+0.16, +0.23]†; qtc +0.14 [+0.11, +0.18]†; st_II −0.10 [−0.14, −0.06]† | classical signature visible in b/m |
+      | I95 | +0.032 [+0.012, +0.052] | +0.031 [+0.010, +0.051] | +0.004 [−0.015, +0.023], 0.309 | **+0.030 [+0.012, +0.047]**, 0.002 | qtc +0.06 [+0.02, +0.11]; st_V1 −0.06 [−0.11, −0.00]; pr −0.06 [−0.10, −0.01] | classical signature visible in b/m |
+      | I12 | +0.052 [+0.011, +0.094] | +0.049 [+0.006, +0.091] | +0.013 [−0.037, +0.063], 0.246 | +0.009 [−0.022, +0.039], 0.198 | st_aVL −0.12 [−0.22, −0.03]; t_III +0.12 [+0.05, +0.18]†; t_aVL −0.11 [−0.18, −0.04] | classical signature visible in b/m |
+      | I50 | +0.024 [−0.012, +0.060] | +0.030 [−0.005, +0.066] | +0.028 [−0.039, +0.095], 0.088 | **+0.108 [+0.041, +0.176]**, 0.002 | t_V6 −0.18 [−0.26, −0.10]†; t_aVR +0.16 [+0.08, +0.24]†; qtc +0.16 [+0.09, +0.23]† | classical signature visible in b/m |
+      | D64 | +0.005 [−0.008, +0.018] | +0.002 [−0.010, +0.015] | +0.002 [−0.011, +0.014], 0.343 | **+0.018 [+0.005, +0.031]**, 0.002 | hr +0.11 [+0.07, +0.15]†; st_V6 −0.05 [−0.09, −0.01]; t_V2 −0.05 [−0.09, −0.01] | classical signature visible in b/m |
+      | D50 | +0.006 [−0.024, +0.037] | +0.005 [−0.026, +0.035] | −0.012 [−0.044, +0.020], 0.796 | +0.001 [−0.017, +0.020], 0.425 | qtc +0.07 [+0.01, +0.14]; st_I +0.05 [−0.02, +0.13]; st_aVF −0.04 [−0.12, +0.03] | no effect |
+
+      - **No code reads "detected by FM, no classical feature moves".** Every code the FM detects (I44, I48, E87, I95, I12) also moves classical measurements in b or m.
+      - **I44:** the classical change is in m and not in b, as the I44/I45 reading expected: PR +0.73 SD and QRS duration +0.72 SD, while Δb is null. The excess over b is therefore a conduction change that m measures and b lacks, which the projection share (−2%) did not see.
+      - **I48:** RR irregularity and heart rate, in b and in m.
+      - **E87:** heart rate, QTc, QRS width and diffuse ST depression (I, II, aVF, V2–V6, with aVR reciprocal).
+      - **The weak cases are I95 and I12.** I95's classical signature rests on Δm as a whole (+0.030; no single feature survives Bonferroni; QTc, PR and ST in V1 move by about 0.06 SD). I12's rests on one Bonferroni-surviving feature (T in III, +0.12 SD), with ψ̂² on Δb and on Δm both null; one such feature among 240 feature tests is thin.
+      - **I50 and D64 move classical measurements that the FM does not detect.** I50: inferolateral T-wave flattening (I, II, V5–V6, aVR reciprocal), QTc and heart rate up; Δm +0.108. D64: heart rate +0.11 SD; Δm +0.018. **D50:** no effect anywhere.
+      - **E87, D64 and D50 on Δb next to Δfm64:** E87 is positive on both (+0.068 and +0.047, CRT p 0.002 each); D64 and D50 are null on both.
+      - Stopped. **The FM analysis is closed for the paper.**
+
+---
+
 ## 4. Timeline
 
 | Week | Work | Checkpoint |
@@ -2174,6 +2553,8 @@ Grounded effects in this data are small: positive controls reach a within-patien
 | 2.2 | baselines 1–3 | — |
 | 2.3 | baselines 4–6 | — |
 | 2.4 | the method, scored by its own classes | **C2 decision** on b (3.5) |
+
+*Revision 20 (22 Dec 2026): no experiment freeze was agreed on 15 Dec. **Experiment freeze for the paper: 10 Jan 2027.** After it, only figures and text, no new analyses. The secondary FM analysis (section before Section 4) runs before it; baselines 3–6 are cancelled.*
 
 If C1 is NO-GO at the end of week 1, Part 2 still runs, but without UC and GC codes (the real driver would not confound anything), and it only serves the re-scoped question in Section 6.
 

@@ -1,0 +1,113 @@
+{
+ "what": "Name correction for lead names that the repository attached to the MIMIC-IV-ECG Lance waveform columns. The repo-wide LEADS constant says column 4 = aVL and column 5 = aVF; the columns actually hold aVF and aVL (MIMIC-IV-ECG WFDB header order). Map a repo name to the lead that the data actually holds.",
+ "status": "report only, 22 Dec 2026 (plan revision 20, 'Decisions before the gate', item 6). NOT applied to any existing output; no value and no frozen file was changed. For later use when generating paper text.",
+ "scope": {
+  "applies_to": "everything computed from the waveform columns of /scratch/josefernandes/data/mimic_iv_ecg.lance (and its copies on /snfs2) while labelling columns with the repo LEADS constant",
+  "does_not_apply_to": [
+   "CPSC, PTB-XL and CSN Lance tables: their builders reorder by header names (e.g. scripts/build_lance_ptbxl.py lines 142-146)",
+   "ECG-FM embeddings in outputs/fm/ (embedded with the true order)",
+   "machine measurements m (no lead names)",
+   "lead-agnostic features: hr, rr_irr, qrs_width; encoders h, g, intra (no lead names)"
+  ]
+ },
+ "evidence": {
+  "builder": "demo/preprocess_waveforms0.py stores wfdb.rdrecord(...).p_signal unreordered; scripts/build_lance.py copies it",
+  "headers": "3,000 of 3,000 random raw .hea files list I, II, III, aVR, aVF, aVL, V1-V6",
+  "identities": "scale-free limb-lead identities: header order best of 720 labellings for 1,000/1,000 ECGs (median rho 0.012) vs repo order 0/1,000 (0.352); 178,611 ECGs in the FM run: declared better than swap in 99.993%"
+ },
+ "true_column_order": [
+  "I",
+  "II",
+  "III",
+  "aVR",
+  "aVF",
+  "aVL",
+  "V1",
+  "V2",
+  "V3",
+  "V4",
+  "V5",
+  "V6"
+ ],
+ "repo_column_names": [
+  "I",
+  "II",
+  "III",
+  "aVR",
+  "aVL",
+  "aVF",
+  "V1",
+  "V2",
+  "V3",
+  "V4",
+  "V5",
+  "V6"
+ ],
+ "lead_map_repo_to_true": {
+  "I": "I",
+  "II": "II",
+  "III": "III",
+  "aVR": "aVR",
+  "aVL": "aVF",
+  "aVF": "aVL",
+  "V1": "V1",
+  "V2": "V2",
+  "V3": "V3",
+  "V4": "V4",
+  "V5": "V5",
+  "V6": "V6"
+ },
+ "feature_map_repo_to_true": {
+  "qrs_aVL": "qrs_aVF",
+  "qrs_aVF": "qrs_aVL",
+  "st_aVL": "st_aVF",
+  "st_aVF": "st_aVL",
+  "t_aVL": "t_aVF",
+  "t_aVF": "t_aVL"
+ },
+ "lead_groups_true_names": {
+  "lateral": [
+   "I",
+   "aVL",
+   "V5",
+   "V6"
+  ],
+  "inferior": [
+   "II",
+   "III",
+   "aVF"
+  ],
+  "right_precordial": [
+   "V1",
+   "V2"
+  ],
+  "anterior": [
+   "V3",
+   "V4"
+  ],
+  "reciprocal": [
+   "aVR"
+  ]
+ },
+ "how_to_use": "Before writing any per-lead sentence from a MIMIC-derived output, translate the output's lead or feature name with these maps, then group leads with lead_groups_true_names. Values stay as stored; only the names change.",
+ "files_with_repo_names": {
+  "b feature names": [
+   "outputs/gonogo_part1/b.npz (names)",
+   "every gain.py JSON with per_dim for target b: outputs/gonogo_part1/{gain,gain_pmlp,gain_v1_incl_same_episode,task1_labelsets,task2_metadata}/, outputs/phase05/{4b_references,4b_rev8,7_intra_gain,8_3d_b,9_3e_b}/gain*/",
+   "outputs/part2/latent/calibration_b.json"
+  ],
+  "beat-space ceiling": [
+   "outputs/beat_action_ceiling/results.json (label_effects, noise_floor, per-feature keys)"
+  ],
+  "signal decoder": [
+   "outputs/signal_decoder/signal_decoder.json (lead_r2)",
+   "anatomie/signal_decoder_report.md line 189 (per-lead R2 table: the 'aVL' column is aVF and vice versa)",
+   "outputs/signal_decoder/morphology{,_decoy}/dyn_test_selected_pairs.csv (column 'leads') and the panel labels of dyn_test_morphology_0[1-5].png and dyn_test_morphology_middle_bottom.png (8 of 12 pairs show a panel labelled aVL or aVF)"
+  ],
+  "text": [
+   "papel/appendix.tex lines 349, 351 and 356 (morphology descriptions of the signal-decoder figures)",
+   "gonogo/go_no_go_plan.md: section 1.1 table, row 'Label effects on the change' (I21 resolution); Phase 0.5 3d 'Task 1 on b', bullet 'Residual signatures' (J06, I50); 'Reading of (d)' (J06). Checked: none rests on aVL or aVF alone (revision 20, 'Lead-name audit')."
+  ]
+ },
+ "feature_definitions": "anatomie/beat_action_ceiling.py lines 16-18: per lead, qrs = peak-to-peak (-50..+70 ms), st = mean (+70..+110 ms), t = signed extreme (+150..+450 ms), in the input's per-lead z-units"
+}
