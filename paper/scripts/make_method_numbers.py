@@ -29,6 +29,8 @@ margin, the overlap threshold) are written as visible \\TODO placeholders and li
   outputs/fm/excess/excess.json                     the margin under the corrected inference (margins.b3.all.var), which
                                                     the map reads (checked equal; 182 rotation codes, none dropped)
   gonogo/codemap/codemap.py                         class thresholds (R_c, BH level) and readout bootstrap draws
+  outputs/codemap/reading.json                      the readout features of each code (the family of the per-code
+                                                    Benjamini-Hochberg marks, PR included)
 
 Usage (from the repository root, with the project env): python -I paper/scripts/make_method_numbers.py
 """
@@ -231,6 +233,23 @@ add("MethodDeltaQRS", f"{cs['delta']['qrs_width']:g}", f"{src_cm} settings.delta
 add("MethodClinicalMargin", f"{mg['eps2']:.3f}", f"{src_cm} margins.eps2 = max(min_k eps_k^2, Gamma2); set by "
     f"{min(mg['eps_k'], key=mg['eps_k'].get)} (eps_k: " + ", ".join(f"{k} {v:.3f}" for k, v in mg["eps_k"].items()) + ")")
 add("MethodReadoutDraws", f"{n_feat:,}", f"{rel(REPO / 'gonogo/codemap/codemap.py')} N_BOOT_FEAT (per-feature readout)")
+# Per-feature bound implied by an upper bound below eps^2: theta_k^2 <= Sigma_kk psi^2 (Cauchy-Schwarz in M, Delta in
+# stable-pair units), so |theta_k| < sqrt(Sigma_kk eps^2) stable-pair SDs. Sigma is the Ledoit-Wolf covariance of the
+# standardized changes, whose diagonal is 1 (target mu I with mu = tr(S) / p = 1); checked on the recorded features.
+assert all(abs(v - 1) < 1e-9 for v in mg["Sigma_kk"].values()), mg["Sigma_kk"]
+bound = float(np.sqrt(max(mg["Sigma_kk"].values()) * mg["eps2"]))
+add("MethodFeatureBound", f"{bound:.2f}", f"sqrt(Sigma_kk eps2) from {src_cm} margins.Sigma_kk (= 1) and margins.eps2 "
+    f"({bound:.4f}; stable-pair SDs of any feature's change)")
+add("MethodOtherGroups", frozen["rule"]["rotation"]["groups"] - 1,
+    f"{src_fz} rule.rotation.groups - 1 (groups conditioned on when one is withheld)")
+rd_path = OUT / "codemap" / "reading.json"
+per_code = json.loads(rd_path.read_text())["lead_groups"]["per_code"]
+feats = {tuple(v.keys()) for v in per_code.values()}
+assert len(feats) == 1 and sorted(per_code) == sorted(cm["results"]), "readout features differ across codes"
+(feats,) = feats
+assert "pr (m)" in feats
+add("MethodReadoutFeatures", len(feats), f"{rel(rd_path)} lead_groups.per_code[code] keys (the BH family of the "
+    f"per-code readout, PR included: {', '.join(feats)})")
 
 # ---------------------------------------------------------------- write the numbers file
 NUMBERS.parent.mkdir(parents=True, exist_ok=True)
@@ -276,7 +295,7 @@ Positive controls & \MethodPositiveCount & detection & \MethodReportFoldsA{} / \
 Validation controls & \DataValidationCount & false grounding; never conditioned on & \MethodReportFoldsA{} / \MethodReportFoldsB \\
 Ambiguous codes & \DataAmbiguousCount & tested & \MethodReportFoldsA{} / \MethodReportFoldsB \\
 Venous codes & \DataVenousCount & tested & \MethodReportFoldsA{} / \MethodReportFoldsB \\
-Codes with an ECG route & \MethodLiteratureCount & tested & \MethodReportFoldsA{} / \MethodReportFoldsB \\
+AI-ECG codes & \MethodLiteratureCount & tested & \MethodReportFoldsA{} / \MethodReportFoldsB \\
 \bottomrule
 \end{tabular}
 \end{table}

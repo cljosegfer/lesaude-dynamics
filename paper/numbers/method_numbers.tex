@@ -38,3 +38,6 @@
 \newcommand{\MethodDeltaQRS}{10}          % outputs/codemap/codemap.json settings.delta.qrs_width (ms, b's slope-threshold proxy)
 \newcommand{\MethodClinicalMargin}{0.156}    % outputs/codemap/codemap.json margins.eps2 = max(min_k eps_k^2, Gamma2); set by qrs_width (eps_k: hr 0.247, qrs_width 0.156)
 \newcommand{\MethodReadoutDraws}{1,000}      % gonogo/codemap/codemap.py N_BOOT_FEAT (per-feature readout)
+\newcommand{\MethodFeatureBound}{0.39}      % sqrt(Sigma_kk eps2) from outputs/codemap/codemap.json margins.Sigma_kk (= 1) and margins.eps2 (0.3949; stable-pair SDs of any feature's change)
+\newcommand{\MethodOtherGroups}{4}       % outputs/phase05/freeze/label_sets.json (SHA-256 c1feffa3) rule.rotation.groups - 1 (groups conditioned on when one is withheld)
+\newcommand{\MethodReadoutFeatures}{18}   % outputs/codemap/reading.json lead_groups.per_code[code] keys (the BH family of the per-code readout, PR included: hr, rr_irr, qrs_width, pr (m), qrs duration (m), qtc (m), qrs|inferior, qrs|lateral, qrs|anteroseptal, qrs|aVR, st|inferior, st|lateral, st|anteroseptal, st|aVR, t|inferior, t|lateral, t|anteroseptal, t|aVR)

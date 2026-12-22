@@ -25,6 +25,8 @@ file is checked against its recorded SHA-256 and is only read.
   outputs/gonogo_part1/recording_route.json   recording-route odds ratios and rates (gonogo/part1/recording_route.py)
   outputs/gonogo_part1/gain_c1.log            clean onsets and groups of the cardiac codes (Phase 0, label counts only)
   outputs/gonogo_part1/gain/clean_bhm_{h,m}_z_I48.json   dimensions of h and m
+  outputs/gonogo_part1/measurements.log       share of cross-stay ECGs with no PR interval and the median PR that fills
+                                              it (gonogo/part1/measurements.py, lines 110-111)
   gonogo/part1/control_roles.json             recording profile of the 33 pool codes (label statistics, 2026-10-25)
   outputs/phase05/freeze/label_sets.json      the frozen anchor rule and sets (SHA-256 checked)
   outputs/phase05/3a_provenance_auroc/{results.json,run.log}   usable pairs, patients, next-setting share, AUROC
@@ -362,6 +364,15 @@ assert dims["b"][0] == gamma["noise_floor"]["all folds"][1]["dims"]
 add("DataDimB", dims["b"][0], f"{dims['b'][1]} dims")
 add("DataDimM", dims["m"][0], f"{dims['m'][1]} dims")
 add("DataDimH", dims["h"][0], f"{dims['h'][1]} dims")
+# m's PR: missing where the device reports no P onset, filled with the median (gonogo/part1/measurements.py:110-111)
+mlog = P1 / "measurements.log"
+(pr_missing,) = [float(x) for x in re.search(r"missing \(cross-stay ECGs\):.*?\bpr ([\d.]+)", mlog.read_text()).groups()]
+(pr_median,) = [float(x) for x in re.search(r"valid ECGs, percentiles 1/50/99:.*?\bpr [\d.]+/([\d.]+)/", mlog.read_text()).groups()]
+assert pr_median == int(pr_median)
+mpy = (REPO / "gonogo/part1/measurements.py").read_text()
+assert 'm[k] = m[k].fillna(m[k].median() if k == "pr" else m[k].mean())' in mpy, "PR fill rule changed"
+add("DataPRMissingShare", pct(pr_missing), f"{rel(mlog)} ('missing (cross-stay ECGs): ... pr {pr_missing}'), % of ECGs")
+add("DataPRMedian", int(pr_median), f"{rel(mlog)} (median PR, ms: the value that fills a missing PR)")
 
 # ---------------------------------------------------------------- write the numbers file
 NUMBERS.parent.mkdir(parents=True, exist_ok=True)

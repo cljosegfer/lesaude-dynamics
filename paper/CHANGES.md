@@ -107,3 +107,33 @@ The 3 Dec draft described Phase 0.5's inference and left the clinical margin and
 
 **Outside paper/ (non-paper change)**
 - none
+
+## 2026-12-22, task 6: revision pass on the Method and the sections it touches
+
+Conflicts: none. `refs.bib` differed from the manifest because the authors replaced it by hand and checked every entry against Google Scholar; by instruction its hash was re-registered, not reported as a conflict, and only its formatting was changed afterwards. `lesaude_dynamics.pdf` (the authors' Overleaf build) is now registered as user-owned; the agent did not write it.
+
+**Created**
+- none
+
+**Modified**
+- `refs.bib`: formatting only on the authors' verified entries: braces protect capitals and acronyms (CITRIS, BISCUIT, SPARTAN, CLOCS, LeJEPA, Model-X, MIMIC-IV, MIMIC-IV-ECG, ECGs, PhysioBank, PhysioToolkit, PhysioNet, Markov, N, $L_0$); journal and booktitle names in title case (Circulation; Journal of the Royal Statistical Society: Series B (Methodological); Journal of Multivariate Analysis; Controlled Clinical Trials; Scientific Data; Journal of Pharmacokinetics and Biopharmaceutics; European Heart Journal -- Digital Health; Econometrica; also Advances in Neural Information Processing Systems, Current Epidemiology Reports, PLoS Computational Biology, International Conference on Machine Learning with PMLR, and the AISTATS booktitle); the spacing and quotes of the Model-X title; accents in Cand{\`e}s and R{\"a}tsch; D'Amour in ASCII; header comments updated. `chernozhukov2018dml` completed (`@article`, The Econometrics Journal 21(1):C1--C68) and `robinson1988root` completed (volume 56, number 4). Added, marked `% VERIFY`: `berrett2020conditional`, `galloway2019hyperkalemia`, `kwon2020anemia`. A reconstruction from the edit list reproduces the authors' file hash (07529428...), so no other byte changed except a final newline.
+- `sigconf.tex`: line 36 only, `\acmConference[KDD '27]{Proceedings of the 33rd ACM SIGKDD Conference on` became `\acmConference[KDD '27]{the 33rd ACM SIGKDD Conference on`, because acmart builds the booktitle as "Proceedings of" + the conference name (acmart.cls, `\acmBooktitle{Proceedings of \acmConference@name ...}`), which doubled the prefix in the ACM reference line. Changed at the authors' explicit request.
+- `sections/04_method.tex`: world model with $\mu(x)$ and the nuisance $m(x)=\mathrm{E}[\Delta\mid x]=\mu(x)+\pi_c(x)\theta_c$; $\hat m$ fitted on all clean-subset pairs of the training folds, onsets included, without the label (gain.py lines 186 and 506); Proposition 4.1 with the product-rate condition on the nuisances; the shared nuisance data of the two fold sets stated beside Proposition 4.2; the inference rationale rewritten (first-order variance vanishes at $\theta=0$, the trace term, the threefold bootstrap overstatement; CRT for the test, Equation (3) for the interval, coverage checked in Section 5) with the Berrett et al. citation; "a code with no effect" for the estimand, "ungrounded" for the class only; the withheld codes' conditioning set as in Figure `fig:app-rotation`; the Cauchy--Schwarz bound in stable-pair units ($\theta_{ck}^2\leq\hat\Sigma_{kk}\psi_c^2$, every feature below `\MethodFeatureBound` SD, a clinical threshold for heart rate and QRS width only); $\varepsilon^2\geq\hat\Gamma^2$ and E87; the readout over b and m with Benjamini--Hochberg over `\MethodReadoutFeatures` features, PR not reported; the 0.5c check stated as a rule whose outcome Section 5 reports (it did not pass); one sentence on why the margin keeps halves. 1,250 words (texcount-like count; was 1,028).
+- `sections/02_data.tex`: five code groups, with the AI-ECG codes (E87, D64, D50; Galloway et al. 2019, Kwon et al. 2020, `% VERIFY`); "validation controls" and "no-route codes" as set names; m described as values from the device's fiducial points with Bazett's QTc computed by us and a median-filled PR (details in Appendix A); trims for length (adjustment list of the route regressions, the screen's strata and the profile threshold, which are in the appendices; the closing sentence on representations); TODO comment on the ECG-FM analysis. 999 words (texcount-like count).
+- `appendix/data_details.tex`: paragraphs "Machine measurements" (fiducial points, Bazett, PR missing in `\DataPRMissingShare`% and filled with `\DataPRMedian` ms, why PR is not reported), "Lead names" (aVL and aVF swapped in the stored labels, all names in the paper are the true ones) and "Amplitude units" (per-recording lead-SD units, no millivolt scale); venous codes no longer called "negative controls".
+- `appendix/anchors.tex`: "anchor" replaced by "no-route code" (section title, text, Tables 3 and 5); "context estimator" by "the conditioning set $x$"; "grounded cardiac code" by "codes with established ECG signatures"; "negative controls" by "validation controls"; the clause on profile-specific secondary margins removed.
+- `scripts/make_method_numbers.py`: new macros `\MethodFeatureBound` (sqrt of Sigma_kk times eps^2 from `outputs/codemap/codemap.json`, with a check that Sigma_kk = 1), `\MethodOtherGroups` (rotation groups minus one, frozen file) and `\MethodReadoutFeatures` (features of `outputs/codemap/reading.json`, PR included, checked equal for every code); roles-table row "Codes with an ECG route" renamed "AI-ECG codes".
+- `scripts/make_data_numbers.py`: new macros `\DataPRMissingShare` and `\DataPRMedian`, read from `outputs/gonogo_part1/measurements.log`, with a check that `gonogo/part1/measurements.py` still fills PR with the median.
+- `MANIFEST.md`: hashes of the files above; new row for `lesaude_dynamics.pdf` (user-owned).
+
+**Deleted**
+- none
+
+**Regenerated**
+- `numbers/method_numbers.tex`: 33 macros (3 new), 0 placeholders; the 30 others unchanged.
+- `tables/method_roles.tex`: one row renamed.
+- `numbers/data_numbers.tex`: 90 macros (2 new), 0 placeholders; the 88 others unchanged (diffed).
+- `tables/data_recording_route.tex`: rewritten by the script with identical content (same SHA-256).
+
+**Outside paper/ (non-paper change)**
+- none

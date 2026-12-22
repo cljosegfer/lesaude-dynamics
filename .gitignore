@@ -56,6 +56,8 @@ papel.pdf
 plan.md
 papel/fig/*
 gonogo/ref/*
+# compiled paper
+paper/lesaude_dynamics.pdf
 
 # Machine-specific environment snapshot
 environment.json
