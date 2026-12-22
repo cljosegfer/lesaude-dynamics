@@ -1,5 +1,7 @@
 # Go/No-Go Plan: World Models with Weak, Confounded, Partially Grounded Action Labels
 
+*Revision 21 (22 Dec 2026). The per-code map on b, the last experiment before the 10 Jan 2027 freeze, recorded before any map result, with the user's decisions after the unit check (Section 3, "Revision 21"). The FM analysis stays closed. Map result, 22 Dec: grounded I48 and E87, ungrounded 16, inconclusive 12, none not identifiable; positive control I45 classed ungrounded (flagged). Reading notes (1)–(2) are descriptive. **The experiment phase is closed for the KDD paper (22 Dec 2026; freeze 10 Jan 2027): only figures and text from here on.***
+
 *Revision 20 (22 Dec 2026). A secondary, pre-registered analysis of code transitions in the latent space of an ECG foundation model (FM), declared before any embedding exists (new section "Secondary analysis (revision 20)", before Section 4). Also user decisions and closures (Section 3, "Revision 20"):*
 - *The FM analysis was designed after the Part 2 results (revision 19). It is secondary: b stays the primary representation, and no Phase 0.5 or Part 2 decision is revisited.*
 - *No experiment freeze was agreed on 15 Dec 2026. **The experiment freeze for the paper is 10 Jan 2027**; after it, only figures and text, no new analyses.*
@@ -1298,6 +1300,234 @@ Per-feature readout on Δb, the validation readout. It is the standardized effec
 **3. Risk on the unobserved patient vector p.** The correction (risk on the observed state) is kept for G and U codes. The p-driven version is retained as an exploratory stress scenario, **"patient-substrate confounding"**: reported, never used for C2. Its first results are the invalid run of revision 10 (`outputs/part2/latent/*invalid_risk_on_p*`).
 
 **4. Failure table.** The anchors did not remove K21's false grounding; only the margin did (text corrected above).
+
+### Revision 21 (22 Dec 2026): the per-code map on b, recorded before any map result
+
+*This is the last experiment before the experiment freeze of 10 Jan 2027. It classifies each tested code on b, the representation chosen in 0.5a. It is recorded before any map result.*
+- *The first draft stopped at the unit check, because b's per-lead amplitudes are not in mV. The user's decisions of 22 Dec are included below.*
+- *The FM analysis stays closed.*
+- *Code is in `gonogo/codemap/`, outputs in `outputs/codemap/`.*
+- *Items marked † are my operationalization.*
+
+1. **Universe.** Clean onsets over all 20 folds; label-only count, 22 Dec.
+   - **The 5 positive controls, kept as validation rows whatever their count,** as in Phase 0.5: I44 185, I45 204, I47 302, I48 777, I49 129.
+   - The 9 ambiguous cardiac codes: I10 4,605; I12 620; I25 1,141; I27 351; I50 758; I69 252; I73 261; I85 253; I95 1,656.
+   - "Other cardiac" (venous): I82 339 and I87 257. I80 (67) stays out.
+   - The 11 C1 validation controls: G43 618; J06 388; K21 2,717; K22 405; K29 519; K57 417; K59 1,384; K64 278; K80 298; N40 449; Z96 456.
+   - The literature-tier codes of the R set: E87 3,077; D64 2,066; D50 817.
+   - **30 codes.** The ≥ 250 threshold applies to every group except the positive controls.
+2. **Representation and data.** b (0.5a); state [b, m]; Z = z + A, with the frozen file SHA-checked; the clean subset; `gain.py` unchanged, with Phase 0.5's settings.
+   - **Runs.** 27 codes reuse the existing 3d runs `outputs/phase05/8_3d_b/gain/clean_bm_b_z+A_<code>`; their hparams equal the current ones (checked 22 Dec).
+   - E87, D64 and D50 get new Δb runs with identical settings.
+   - All 30 codes get new Δm runs (state [b, m], same settings), for the readout. The new runs go under `outputs/codemap/gain/`.
+   - **Primary data: folds 10–19, split 10–14 against 15–19, with M from the stable usable pairs of folds 10–19, for every code.** This is consistent with all earlier b reporting.
+   - **Sensitivity "pooled":** halves 0–9 against 10–19, with M from folds 0–19, labelled "includes the selection folds".
+3. **Inference.**
+   - **Primary: the corrected inference validated in Part 2 (revisions 11–12), adopted for this map before any map result.**
+     - T = θ̂_A′Mθ̂_B, with the interval T ± 1.96 √Var(T) from the bias-corrected plug-in variance (400 patient bootstraps per half).
+     - The CRT p is against 0, from 500 draws of π̂ = 1[ra > 0] − ra (checked against the onset count).
+   - **Its margin is b's Γ̂² under that inference, 0.0115**: revision 20 (d), DerSimonian–Laird over the 182 rotation codes, τ̂ = 0.
+   - † The seed is 20261222 + 100 × the code's index in the universe list above. The positive controls keep their gate indices, so their rows reproduce the gate's b numbers.
+   - **Sensitivity "bootstrap":** 0.5c's percentile bootstrap (`gamma_b.psi2_code`, 1,000 whole-sample patient bootstraps, seed 0) with its margin, 0.0135, on the same primary folds and split. † Its BH q comes from the primary CRT p, because the bootstrap has no test against 0.
+4. **Clinical margin ε².**
+   - **Features.** Only the guideline-threshold features that b measures in physical units count:
+     - heart rate `hr` (bpm, 60 / median RR): δ = 10 bpm;
+     - `qrs_width` (ms): δ = 10 ms. **qrs_width is a slope-threshold proxy of QRS duration**: the ms between the first and last samples where the lead-summed absolute slope exceeds 25% of its peak (`anatomie/beat_action_ceiling.py`). δ therefore applies to the proxy, not to the guideline measurement.
+   - **Margin.** ε_k² = (δ_k / sd_k)² / Σ̂_kk, and **ε² = max(min_k ε_k², Γ̂²)**.
+     - sd_k is the SD of feature k's change over the stable usable pairs of the primary folds (10–19).
+     - Σ̂ is the Ledoit–Wolf covariance of the standardized stable-pair changes: the matrix whose inverse is the ψ̂² metric (`psi2.metrics`).
+   - **Rationale.** By Cauchy–Schwarz in the Σ̂⁻¹ metric, (θ_k / sd_k)² ≤ Σ̂_kk ψ² for every feature k. So ψ² < min_k ε_k² implies |θ_k| < δ_k / sd_k, that is |θ_k| < δ_k in the feature's units, for every feature with a threshold. **The "ungrounded" guarantee covers hr and qrs_width only.**
+   - **Sensitivity "2δ":** δ doubled (ε_k² × 4). † The pooled sensitivity recomputes ε_k² from its own metric (folds 0–19). The bootstrap sensitivity uses ε² = max(min_k ε_k², 0.0135).
+   - **Not used in ε²:**
+     - rr_irr (a unitless normalized RMSSD) and T amplitude: no guideline threshold.
+     - **ST** (user's decision, option (a)): b's per-lead QRS, ST and T amplitudes are in units of each recording's own per-lead SD. The Lance waveforms are z-scored per lead within each 10 s recording, and no scale is stored. So δ = 0.1 mV has no fixed equivalent.
+   - **Sources, % VERIFY, to be confirmed by the clinician:** for QRS, and for ST (unused here), the AHA/ACCF/HRS Recommendations for the Standardization and Interpretation of the Electrocardiogram (2007–2009), the parts on intraventricular conduction disturbances, on ST segment, T and U waves, and on acute ischemia/infarction. For HR, the usual tachycardia and bradycardia definitions (100 and 60 bpm).
+5. **Identifiability.**
+   - `paper/sections/04_method.tex` defines "not identifiable" by π̂ outside [η, 1 − η] for most onsets. But η is a placeholder (`\MethodOverlapEta` = TODO), so the definition is not precise.
+   - Used instead (user's decision): R_c = Σ(a − π̂)² / Σ(a − ā)² over the code's analysis pairs (†: all 20 folds, the pairs of its run). The code is **"not identifiable" if R_c < 0.1**, that is, when the propensity explains more than 90% of the label's variation.
+   - R_c is reported for every code. The writing session is told to replace `\MethodOverlapEta` with this definition and threshold.
+6. **Classes, in this order:**
+   - "not identifiable": R_c < 0.1;
+   - "grounded": lower bound > Γ̂² and BH q < 0.05 within the code's group;
+   - "ungrounded": upper bound < ε²;
+   - "inconclusive": everything else.
+   - The BH groups, over the CRT p-values, are the positive controls (5), the ambiguous codes (9), other cardiac (2), the C1 controls (11) and literature R (3).
+   - The classes are also reported under each sensitivity: pooled, bootstrap and 2δ.
+7. **Collider check: skipped, recorded as a limitation** (user's decision). In the clean subset the other cardiac codes never change, so adding their transitions to Z would change nothing. The plan's check (2.1), the adjusted subset with against without a_{−c}, needs code that `gain.py` lacks.
+8. **Readout per code** (descriptive).
+   - θ for every feature of b, and for m's pr, qrs (duration) and qtc, from the Δb and Δm runs, on the primary folds. The 95% interval is θ ± 1.96 SE (1,000 patient bootstraps, seed 0).
+   - **Units:** hr in bpm; qrs_width in ms; rr_irr unitless; the per-lead QRS, ST and T amplitudes **in per-recording lead-SD units, stated as such**; pr, qrs and qtc in ms. True lead names (`gonogo/lead_name_fix.json`).
+   - † The top three features are ranked by |θ| in SD units of the feature's change over the code's analysis pairs, which is comparable across units, and are shown in their own units.
+   - **Secondary column:** ψ̂² on Δfm64 from revision 20 (d), labelled secondary. It exists for the codes (d) ran (not I82 or I87) and uses (d)'s own split: quarters for the positive controls, halves for the rest. No FM run is added.
+9. **Power, report only** († formulas). Here v_c is the code's bias-corrected variance and n_c its onsets in folds 10–19.
+   - The minimum ψ² that would be classed grounded with 80% probability: Γ̂² + (1.96 + 0.84)√v_c.
+   - The onset count at which ε² is detected against 0 with 80% power, which is also the count at which ψ² = 0 would be classed ungrounded with 80% probability: n_c v_c (2.80 / ε²)², assuming v ∝ 1/n.
+10. **Outputs** (`outputs/codemap/`, generated by script, for the writing session to copy into `paper/`):
+    - `codemap.{json,md}`;
+    - `fig_codemap.pdf` (vector), with two panels:
+      - left: ψ̂² with interval per code, grouped by role, with lines at Γ̂² and ε², coloured by class with the class written, colourblind-safe;
+      - right: a heatmap of the per-feature effects;
+    - `tab_codemap.tex` and `codemap_numbers.tex`;
+    - `NOTE.md`.
+
+    Nothing is compiled; `paper/` is untouched.
+11. **Limitations recorded** (for the Data and Method sections):
+    - b's per-lead amplitudes are scale-free within each recording, so b cannot register changes in absolute voltage.
+    - The ungrounded guarantee covers hr and qrs_width only, and qrs_width is a proxy.
+    - The collider check was not run.
+
+**Result (22 Dec 2026, recorded after the run; nothing above was changed).**
+- **Runs.** 3 new Δb runs (E87, D64, D50) and 30 new Δm runs, all complete. `codemap.py`'s asserts all passed:
+  - the metric identity M = D⁻¹Σ̂⁻¹D⁻¹;
+  - hparams equal to the current ones, for Δb and Δm;
+  - Δm pairs identical to Δb pairs;
+  - π̂ recovered for every code;
+  - the 0.5c point estimate equal to T;
+  - the positive controls reproduce the gate's b T and lower bound.
+- **Margin.**
+  - ε_k²: hr 0.247 (sd_k 20.1 bpm); qrs_width 0.156 (sd_k 25.3 ms). Σ̂_kk = 1 for both.
+  - **ε² = 0.156.** Pooled 0.152; bootstrap 0.156; 2δ 0.624.
+- **Classes (primary): grounded 2 (I48, E87), ungrounded 16, inconclusive 12, not identifiable 0.** R_c runs from 0.90 to 1.00.
+  - Positive controls: I48 grounded, 0.927 [0.591, 1.264]. I44, I47 and I49 inconclusive. **I45 ungrounded**, −0.393 [−0.921, 0.135].
+  - C1 controls: 0 grounded, 7 ungrounded, 4 inconclusive. K21 has q = 0.022, but its lower bound of 0.004 is below Γ̂².
+  - Ambiguous codes: 0 grounded; 6 ungrounded (I10, I12, I25, I27, I69, I95) and 3 inconclusive (I50, I73, I85).
+  - I82 and I87: inconclusive.
+  - E87 grounded, 0.070 [0.037, 0.104], q 0.006. D64 and D50 ungrounded.
+- **Sensitivities.**
+  - Pooled (includes the selection folds): G 4 (adds I47 and I49), U 22, I 4.
+  - Bootstrap: G 2, U 9, I 19.
+  - 2δ: G 2, U 25, I 3.
+  - I48 and E87 are grounded under all four.
+- **Reading note (I45).** A positive control is classed ungrounded in the primary analysis, and only there and under 2δ. Its upper bound falls below ε² because the bias-corrected point estimate is strongly negative, not because the interval is narrow (width 1.06). The readout shows m's QRS duration +9.6 ms [5.5, 13.7] and QTc +22.8 ms [14.4, 31.2], while b's qrs_width is +5.1 ms [−0.7, 10.8], an interval reaching past δ. The class stands as computed; it is flagged, and no rule was changed.
+- **Guarantee check on the readout.** For every ungrounded code, the 95% intervals of the hr and qrs_width effects lie within ±δ, except I45's qrs_width upper limit (10.8 ms).
+- **Outputs.** `outputs/codemap/`: `codemap.{json,md}`, `fig_codemap.pdf`, `tab_codemap.tex`, `codemap_numbers.tex` and `NOTE.md`. The figure, table and macros are generated by `gonogo/codemap/figure.py`.
+
+### Revision 21, reading notes (22 Dec 2026): descriptive follow-up, recorded before computing
+
+*This is a descriptive follow-up to the map, run before the 10 Jan 2027 freeze. It changes no class and no rule, and it adds no `gain.py` run. Items 1, 3 and 4 are descriptive. Item 2 is **post hoc**. Code is in `gonogo/codemap/reading.py` and `gonogo/codemap/figure_v2.py`; outputs are in `outputs/codemap/`. Items marked † are my operationalization.*
+
+1. **Two-axis reading** (descriptive). Each code's primary interval [lo, hi] is compared with both declared thresholds, Γ̂² = 0.0115 and ε² = 0.156.
+   - Grounded codes are "above the clinical margin" if lo > ε², "below the clinical margin" if lo > Γ̂² and hi < ε², and "size unresolved" otherwise.
+   - † Non-grounded codes get the same split on the interval: above (lo > ε²), below (hi < ε²), unresolved (the interval contains ε²).
+   - † A 3 × 3 table also cross-tabulates position against Γ̂² with position against ε². Each position is lo above the threshold, the interval containing it, or hi below it.
+   - The primary classes stand.
+2. **Precision qualifier (POST HOC).** List the ungrounded codes whose interval is not inside [−ε², +ε²]. Report the class counts if "ungrounded" also required lo > −ε².
+   - † This is done for the primary analysis and, with each analysis's own interval and ε², for the pooled, bootstrap and 2δ sensitivities.
+   - The primary map is unchanged.
+3. **Normalization coupling** (label-free). The data are b's raw changes over the stable usable pairs of folds 0–9.
+   - † Fit each per-lead QRS, ST and T amplitude change (lead-SD units) by OLS with an intercept, on Δhr (bpm), and separately on Δrr_irr. Report the slope and R² per feature, and the median and range per feature family. † The joint R² on both regressors is reported as well.
+   - For I44, I47, I48, E87 and J06, compute each lead's expected effect from the code's HR effect alone: slope_k × θ_hr, with θ_hr from the primary readout (folds 10–19). Report it next to the observed θ_k and its interval.
+   - † The summary per code and family gives the mean observed effect, the mean expected effect and their correlation across the 12 leads.
+4. **Figure v2** (`fig_codemap_v2.pdf`; v1 is kept).
+   - **Lead groups,** by true lead names: inferior (II, III, aVF); lateral (I, aVL, V5, V6); anteroseptal (V1–V4); aVR. They are formed for QRS amplitude, ST and T.
+     - The group effect is the mean of the per-lead θ in SD units.
+     - † Its interval comes from the same 1,000 patient bootstraps (seed 0) that gave the per-feature intervals, recomputed from the saved residuals. The recomputation must reproduce `codemap.json`'s per-feature intervals; that check confirms the covariance is the one behind the existing estimates. If it does not reproduce them, the figure keeps per-lead cells and says so.
+   - **Significance.**
+     - † Per-feature p = 2Φ(−|θ/SE|), with the bootstrap SE.
+     - BH is applied within each code over its 18 plotted features (6 measurements and 12 lead groups). Cells with q < 0.05 are marked: a number in bpm or ms for HR, QRS width, PR, QRS duration and QTc; a dot otherwise. The caption states this.
+   - **Labels.**
+     - Short clinical names next to the codes († from the ICD-10 category titles).
+     - Group labels: "Positive controls", "Ambiguous cardiac", "Other cardiac", "Negative controls", "AI-ECG literature conditions".
+     - The class is written as a word.
+     - The legend names Γ̂² as the negative-control margin and ε² as the clinical margin (HR 10 bpm, QRS width 10 ms).
+   - **Caption draft** in `outputs/codemap/caption.txt`, covering:
+     - negative ψ̂² as estimation noise;
+     - the symmetric-log axis;
+     - "ungrounded" bounding HR and QRS width only, at the label level;
+     - the per-recording amplitude normalization and its HR coupling.
+5. **`outputs/codemap/NOTE.md`** gets:
+   - the two-axis reading;
+   - the I45/I69/I27 precision caveat and the post hoc reading;
+   - how to phrase "ungrounded": a label-level average, HR and QRS width only, κ-attenuated, with I45's QRS duration of +9.6 ms in m as the example;
+   - the E87 caveat: an electrolyte effect and the acute context cannot be separated;
+   - the coupling result.
+
+**Result (22 Dec 2026, recorded after the run; nothing above was changed).** No class changed and no run was added. Outputs: `outputs/codemap/reading.{json,md}`, `fig_codemap_v2.pdf`, `caption.txt`, and the updated `NOTE.md`.
+1. **Two-axis reading.**
+   - I48 is grounded above the clinical margin (lower bound 0.591 > ε²).
+   - E87 is grounded below the clinical margin ([0.037, 0.104]).
+   - No grounded code has an unresolved size.
+   - The 16 ungrounded codes are below ε² by definition, and the 12 inconclusive codes contain ε².
+   - No interval lies below Γ̂² (I48 and E87 are above it; every other interval contains it).
+   - Reading note: a lower bound above ε² does not by itself show that one feature changes by δ or more. That is read from the readout (I48: HR +12.5 bpm [9.8, 15.2]).
+2. **Precision qualifier (POST HOC).**
+   - Primary: I45, I27 and I69 would be flagged, giving G 2 / U 13 / I 15 / N 0.
+   - Pooled: I69 flagged, giving 4 / 21 / 5.
+   - Bootstrap: K22 flagged, giving 2 / 8 / 20.
+   - 2δ: I45 flagged, giving 2 / 24 / 4.
+   - The primary map is unchanged.
+3. **Coupling** (folds 0–9, 17,264 stable pairs; SD of Δhr 20.0 bpm).
+   - QRS amplitude: slope per 10 bpm median −0.32 lead SD (−0.40 to −0.27); R² median 0.18 (0.13 to 0.25).
+   - ST: R² ≤ 0.08. T: R² ≤ 0.07.
+   - Δrr_irr: R² ≤ 0.023; the joint R² for QRS amplitude has median 0.19.
+   - Mean QRS-amplitude effect, observed against expected from HR alone:
+
+     | Code | Observed | Expected from HR |
+     |---|---|---|
+     | I48 | −0.34 | −0.41 |
+     | I47 | −0.51 | −0.39 |
+     | E87 | −0.25 | −0.13 |
+     | J06 | −0.20 | −0.14 |
+     | I44 | +0.08 | +0.16 (no lead's interval excludes 0) |
+4. **Lead groups.** The recomputed bootstrap reproduced `codemap.json`'s per-feature intervals exactly, so the group intervals use the covariance behind the existing estimates. Under BH within each code, 70 of 540 cells are marked. In figure v2 the class is written as a word, and the short names come from the ICD-10 category titles.
+5. **NOTE.md** is updated as specified, with one addition: the bound works in one direction only.
+
+### Revision 21, reading notes (2) (22 Dec 2026): shared bias direction and figure v3, recorded before computing
+
+*This is the last descriptive analysis before the 10 Jan 2027 freeze. It changes no class and no rule, and it adds no `gain.py` run. Code is in `gonogo/codemap/alignment.py` and `gonogo/codemap/figure_v3.py`; outputs go to `outputs/codemap/`. Items marked † are my operationalization.*
+
+1. **Shared bias direction** (descriptive).
+   - **Data.** The 182 rotation runs on Δb from 0.5c/3e (`outputs/phase05/9_3e_b/gain/clean_bm_b_z+rot<g>_<code>`, 5 rotation groups). Their saved residuals cover all 20 folds, so **folds 10–19 are used**: half A is folds 10–14 and half B is folds 15–19.
+     - The metric is the map's M (stable pairs of folds 10–19).
+     - θ is computed per code and half from the saved residuals (patient sums, as in the map).
+   - † **Coordinates.** u = S^{−1/2} D⁻¹ θ, so that u_i · u_j = θ_i′ M θ_j (the "Σ̂⁻¹ metric") and |u|² = ψ².
+   - † **Precision weight.** w_c = Σ(a − π̂)² over folds 10–19, the R-learner's information (Var θ̂_c ∝ 1/w_c).
+   - **(a) The direction d and the stop rule.**
+     - d = Σ w_c u_c / Σ w_c over the 182 codes, on folds 10–19. d_A and d_B are computed the same way, per half.
+     - Reported: |d|² plug-in, and cross-fitted d_A · d_B (unbiased when the half noise is independent), against Γ̂².
+     - **Mean pairwise cosine. †** The statistic for the stop rule is the cross-fitted cosine: the mean over ordered pairs i ≠ j of cos(u_i^A, u_j^B). The halves are patient-disjoint, so noise that codes share through their common stable pairs cannot create alignment. The plug-in mean of cos(u_i, u_j) on folds 10–19 is reported alongside, labelled as open to that shared noise.
+     - **† Intervals** come from one joint patient bootstrap: 1,000 draws, seed 20261223, resampling patients within each half. Every code (the 182, plus the 30 map codes) uses the same draws, so cross-code dependence is kept, and d is re-estimated in each draw. Intervals are percentile intervals.
+     - **Stop rule.** If the cross-fitted cosine's interval includes 0, record "no shared bias direction detected", report |d| as uninformative, and do not compute (b) and (c).
+   - **(b) C1 controls.** The 11 C1 controls are left out of d by construction, since they are not rotation codes. For each, report the cosine with d.
+     - † Cross-fitted cosine: cos_c = ½[cos(u_c^A, d_B) + cos(u_c^B, d_A)], so the code and d always come from different halves. The plug-in cos(u_c, d) is reported alongside.
+     - **Bootstrap.** The map's existing per-code draws (`codemap.theta_features`) were not saved to disk. They can be reproduced, but they are drawn separately for each code and cannot carry d's uncertainty. † So the intervals come from the joint bootstrap above.
+   - **(c) The 30 map codes.**
+     - The cosine with d, as in (b).
+     - The share of ψ̂² along d. † Cross-fitted: share = (u_c^A · e)(u_c^B · e) / T_c, where e = d/|d| (folds 10–19) and T_c = u_c^A · u_c^B, the map's ψ̂² (asserted equal). It is reported where T_c > 0, with an interval only where the map's lower bound is > 0. The plug-in cos² is given alongside.
+     - I48, E87, I50 and J06 are highlighted, with the pairwise cosines among E87, I50 and J06 (cross-fitted and plug-in, with intervals).
+   - **Reading** (descriptive). A code whose effect aligns with d resembles the no-route bias pattern. This changes no class.
+   - **† For the I50 note in item 3:** I50's T effects expected from its HR effect alone (slope × θ_HR, slopes from reading notes (1)), against the observed T effects, and the correlation of I50's and J06's T effects across the 12 leads.
+2. **Figure v3** (`fig_codemap_v3.pdf`; v1 and v2 are kept).
+   - Final size at most 7.0 × 6.0 in, with all text at least 7 pt at that size. † The figure is laid out in inches at its final size, not scaled. Every text artist is checked to be ≥ 7 pt and inside the page.
+   - Abbreviated column headers, expanded in the legend: HR, RRi, QRSw, PR, QRSd, QTc; † and Inf, Lat, Ant, aVR for the lead groups, under "QRS amp.", "ST" and "T".
+   - No empty band at the top. The legend goes in the free space below the heatmap.
+   - x label: "ψ̂² (effect size, noise-floor units)". The folds and the axis scale move to the caption.
+   - American spelling throughout (ischemic, esophageal, anemias, hemorrhoids). Z96 is "Joint or lens implants".
+   - Every short clinical name is marked "to be confirmed by the clinician" in NOTE.md.
+3. **`caption.txt` and NOTE.md** get:
+   - the I48 wording: HR +12.5 bpm (9.8–15.2); the omnibus interval lies above ε²; no single feature is guaranteed past δ;
+   - the coupling reading: per-lead QRS amplitudes of codes that change heart rate are largely mechanical, while ST and T are interpretable;
+   - the I50 note: diffuse T flattening that HR does not explain, but that matches J06's pattern;
+   - the alignment results.
+4. **After this, the experiment phase is closed for the KDD paper** (freeze 10 Jan 2027). Only figures and text remain. This is recorded here and in RECOVERY.md.
+
+**Result (22 Dec 2026, recorded after the run; nothing above was changed).**
+1. **Shared bias direction: not detected.**
+   - The data are the 182 rotation codes, folds 10–19. The joint bootstrap resampled 6,128 patients in half A and 6,033 in half B.
+   - Cross-fitted mean pairwise cosine: +0.001 [−0.002, +0.003]. Its interval includes 0, so **"no shared bias direction detected"**.
+   - |d|² is uninformative: cross-fitted +0.000 [−0.002, +0.003]; plug-in 0.003.
+     - The plug-in's percentile interval, [0.004, 0.008], lies above its estimate, because a squared norm gains bootstrap noise in every draw.
+   - The plug-in mean cosine is +0.004 [0.000, 0.007], open to shared noise.
+   - By the stop rule, **(b) and (c) were not computed**: the C1 cosines, the map codes' cosines and shares, and the E87–I50–J06 cosines.
+   - A re-run, made after moving the I50 note ahead of the stop rule, reproduced item 1 exactly (same seed).
+   - **For the I50 note:**
+     - I50's mean T change is −0.100 lead SD, against −0.019 expected from its +3.2 bpm HR effect. 9 of 12 leads' intervals exclude 0.
+     - The I50 and J06 T effects correlate +0.87 across the 12 leads.
+2. **Figure v3** (`fig_codemap_v3.pdf`) is 7.0 × 6.0 in. All 164 texts are ≥ 7 pt and inside the page, and the PDF is vector with no raster.
+   - The overlap check flags only the mathtext Γ̂² legend line, whose box is tall because of the hat; the glyphs don't touch.
+   - The short names are marked "to be confirmed by the clinician" in NOTE.md.
+3. **`caption.txt`** (now for v3) and **NOTE.md** are updated with the I48 wording, the coupling reading, the I50 note and the alignment result.
+4. **The experiment phase is closed for the KDD paper,** from 22 Dec 2026; freeze 10 Jan 2027. From here on, only figures and text change.
 
 ### Revision 20 (22 Dec 2026): closures, recording only (no C2 record changed)
 
@@ -2669,3 +2899,33 @@ These follow from the evidence above and should be made before any method work.
 - `part2/semisynthetic/`: injection script with config for `γ_mix`, driver and effect vectors
 - `part2/baselines/`: baseline implementations, sweep configs and results
 - `decision.md`: one page with the C1 and C2 outcomes, the key figures, and the chosen path from Section 6
+
+## PR correction (22 Dec 2026)
+
+Figures and text only; the experiment phase is closed and nothing was re-estimated.
+
+**Finding.** m fills a missing PR with the median, 159 ms (13.3% of ECGs; `gonogo/part1/measurements.py:110-111`; the imputation is described in Section 2 of this plan, line 226). Every PR readout from m therefore mixes measured and imputed values. The classes are unaffected, because they use Δb only and b has no PR.
+
+**Decisions (user, 22 Dec).**
+- PR is dropped from the map's readout: figure v4 (`outputs/codemap/fig_codemap_v4.pdf`) and `tab_codemap_v2.tex`.
+- The stored BH marks are kept: the pre-registered family of 18 features, PR included.
+  - I44's HR and QTc marks are borderline: q 0.042 with PR, 0.053 over the 17 features shown.
+  - No claim rests on them; cite I44's QRS duration change instead.
+
+**Details and replacement wording.**
+- `outputs/codemap/NOTE.md`:
+  - "PR correction (22 Dec 2026)";
+  - "Notes added with figure v4";
+  - "BH marks: decision (22 Dec 2026)".
+- `outputs/fm/NOTE_for_writing_session.md`: "PR correction (22 Dec 2026)".
+
+**PR statements found and left as written** (corrected in the NOTE sections above):
+
+| File | Lines | What |
+|---|---|---|
+| `outputs/codemap/codemap.md` | 18, 26, 34, 38 | Top three include PR for I44, I27, G43 and K29 |
+| `outputs/codemap/codemap.md` | 51 | PR in the units sentence |
+| `outputs/codemap/tab_codemap.tex` | 12, 22, 38 | Top feature is PR for I44, I27 and K29; replaced by `tab_codemap_v2.tex` |
+| `outputs/fm/excess/excess.md` | 104–106 | I44 and I45 shares explained by Δm, which includes the imputed PR |
+| This plan | 2720, 2724, 2745, 2748, 2755, 2758 (range 2720–2758) | Revision 20 FM readings of I44 and I95 that cite PR |
+| `outputs/phase05/RECOVERY.md` | 88 | "I44 = PR/QRS duration in m" |
