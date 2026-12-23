@@ -47,3 +47,10 @@ Figure~\ref{fig:app-test} gives the test of one code and Figure~\ref{fig:app-rot
 \label{fig:app-rotation}
 \end{figure}
 % source: gonogo/phase05/run_b.py docstring (rotation: each code of group g under z + the other four groups; state [b, m]); gonogo/fm/excess.py docstring (rotation codes on halves 0-9 vs 10-19 with M from folds 0-19; bias-corrected variance) and outputs/fm/excess/excess.json margins.b3.all.var (the map's margin); gonogo/phase05/gamma_b.py dersimonian_laird() (steps 2-5); gonogo/codemap/codemap.py epsilon() and margins (step 6); outputs/phase05/freeze/label_sets.json (groups).
+
+% Flush the two figures here. In the 2026-12-23 Overleaf build (raw.log) they were still in the float queue behind
+% Tables 3-5 at \end{document}; acmart's sigconf calls \balance from \AtEndDocument (acmart.cls lines 3524-3528), before
+% \enddocument's own \clearpage, and the deferred floats came out as two empty pages (7 and 8) with their labels never
+% written ("Figure ??" in this appendix). A \clearpage here outputs them before \balance runs. Remove it only if the
+% figures move or the class option balance=false is set in sigconf.tex.
+\clearpage

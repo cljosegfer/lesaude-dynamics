@@ -137,3 +137,29 @@ Conflicts: none. `refs.bib` differed from the manifest because the authors repla
 
 **Outside paper/ (non-paper change)**
 - none
+
+## 2026-12-23, task 7: text fixes, evidence pack for Section 5 (report only), appendix-figure diagnosis
+
+Conflicts: none. `refs.bib` was edited by hand by the authors (the three 2026-12-22 entries replaced by their Google Scholar versions) and is re-registered unchanged; `lesaude_dynamics.pdf` is the authors' new Overleaf build and `raw.log` its log, both user-owned and only registered. No text of Section 5 or 6 was written; the evidence pack is in the task report only.
+
+**Created**
+- none
+
+**Modified**
+- `sections/04_method.tex`: American spelling ("analyzed", twice); "under the model" after $m(x)=\mathrm{E}[\Delta\mid x]=\mu(x)+\pi_c(x)\theta_c$; the CRT validity clause now cites Cand\`es et al. for the true-propensity case and Berrett et al. for the excess type-I error bounded by the total-variation error otherwise (the duplicate citation after "(CRT)" removed); "so the margin errs large" deleted from the Protocol sentence, with a comment that the validation controls test the direction in Section 5; stale plan line numbers in three source comments corrected (margin sensitivity is now at plan lines 1027-1036). 1,258 words (texcount-like count).
+- `sections/02_data.tex`: "artifactual"; the AI-ECG sentence now says the codes were fixed, with heart failure (I50, kept among the ambiguous codes), when the secondary ECG-FM analysis was pre-specified, before its results (plan lines 2409 and 2505-2521; the FM tier has four codes, the map's AI-ECG set three, because I50 keeps its ambiguous role, line 2520); trims for length ("whose covariance is the noise floor for effects", "(onsets and resolutions)", "on pairs with"). 1,000 words (texcount-like count).
+- `appendix/data_details.tex`: "labeled", "favor" (comment); the PR share is now stated over the ECGs of the \DataPairsCrossStay{} consecutive-encounter pairs, same-episode pairs included, which is the set the stored share covers (outputs/gonogo_part1/measurements.log over pairs.parquet); "between-episode pairs" would misstate it, and no stored output holds the between-episode share.
+- `appendix/anchors.tex`: "anemia", "apnea", "ischemia"; "the second requirement of Section 4" removed.
+- `appendix/validation_details.tex`: `\clearpage` after the two figures, with a comment giving the diagnosis (the floats were pending at `\end{document}` and were lost under acmart's end-of-document `\balance`).
+- `scripts/make_method_numbers.py`: roles-table code-set column changed from `p{0.24\columnwidth}` to `l`, so "Validation controls" no longer hyphenates.
+- `MANIFEST.md`: hashes; new row for `raw.log` (user-owned).
+
+**Deleted**
+- none
+
+**Regenerated**
+- `tables/method_roles.tex`: new column specification.
+- `numbers/method_numbers.tex`: rewritten with identical content (same SHA-256).
+
+**Outside paper/ (non-paper change)**
+- none
