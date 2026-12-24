@@ -32,14 +32,14 @@
     Bib\TeX}}}
 
 %% Rights management information. TODO: replace every value below with the
-%% commands of the KDD '27 rights form (the conference details are to be
-%% checked against the KDD 2027 call for papers).
+%% commands of the KDD '27 rights form. The conference date and venue are those the authors took from the
+%% AI for Sciences track's call for papers (task 17).
 \setcopyright{acmlicensed}
 \copyrightyear{2027}
 \acmYear{2027}
 \acmDOI{XXXXXXX.XXXXXXX}
 \acmConference[KDD '27]{the 33rd ACM SIGKDD Conference on
-  Knowledge Discovery and Data Mining}{TODO dates, 2027}{TODO city, country}
+  Knowledge Discovery and Data Mining}{August 1--5, 2027}{San Jose, CA, USA}
 %%\acmBooktitle{...}
 \acmISBN{978-1-4503-XXXX-X/2027/08}
 
@@ -82,7 +82,7 @@
 \renewcommand{\shortauthors}{TODO et al.}
 
 \begin{abstract}
-Diagnosis codes are among the most common labels attached to electrocardiograms (ECGs) in health records: they train AI-ECG models and are actions in clinical world models. Whether a code change between encounters reflects the heart or where and how the patient was recorded is rarely tested code by code. On MIMIC-IV-ECG, chronic codes vanish at emergency-department-only stays: heart failure from \DataRouteHFResolvedED\% of those following a coded encounter, against \DataRouteHFResolvedAdm\% of admissions. Of \MethodMapCodes{} codes, atrial fibrillation and flutter change the ECG beyond residual confounding under every margin, fluid and electrolyte disorders beyond it but below clinical thresholds on heart rate and a QRS-width proxy, and an effect beyond them is excluded for \FindingsUngrounded. Neither a learned embedding nor an ECG foundation model revealed signatures beyond classical measurements. We estimate one effect per code with calibrated inference and two margins, validated where the truth is known: there, action-conditioned baselines flagged \ValidationSemiUCBOne--\ValidationSemiUCBTwo{} of confounded codes without an effect, against \ValidationSemiUCOurs. The margin's pre-specified validation was underpowered. Codes used as ECG labels or actions should be tested, not assumed to describe the heart.
+Diagnosis codes are among the most common labels attached to electrocardiograms (ECGs) in health records: they train AI-ECG models and are actions in clinical world models. Whether a code change between encounters reflects the heart or where and how the patient was recorded is rarely tested code by code. On MIMIC-IV-ECG, chronic codes vanish at emergency-department-only stays: heart failure from \DataRouteHFResolvedED\% of those following a coded encounter, against \DataRouteHFResolvedAdm\% of admissions. Of \MethodMapCodes{} codes, atrial fibrillation and flutter change the ECG beyond residual confounding under every margin, fluid and electrolyte disorders beyond it but below clinical thresholds on heart rate and a QRS-width proxy, and for \FindingsUngrounded{} an effect beyond those thresholds is excluded. Neither a learned embedding nor an ECG foundation model revealed signatures beyond classical measurements. We estimate one effect per code with calibrated inference and two margins, validated where the truth is known: there, action-conditioned baselines flagged \ValidationSemiUCBOne--\ValidationSemiUCBTwo{} of confounded codes without an effect, against \ValidationSemiUCOurs. The margin's pre-specified validation was underpowered. Codes used as ECG labels or actions should be tested, not assumed to describe the heart.
 \end{abstract}
 %% source (abstract, reframed in task 15; no new numbers): sections/02_data.tex "How labels are produced" and Figure 2
 %% (\DataRouteHFResolvedED / \DataRouteHFResolvedAdm, I50); sections/06_findings.tex (\MethodMapCodes codes; I48 grounded under
@@ -93,7 +93,8 @@ Diagnosis codes are among the most common labels attached to electrocardiograms 
 %% Task 16: "grounded" replaced by plain words (I48 "change the ECG beyond residual confounding under every margin"; E87
 %% "beyond it but below clinical thresholds"); the exclusion scoped to heart rate and the QRS-width proxy (eps2 is set by
 %% \MethodDeltaHR bpm or \MethodDeltaQRS ms, sections/04_method.tex sec:method-classes); "has not been measured" softened to
-%% "is rarely tested code by code" (authors' wording). 180 words counting macros.
+%% "is rarely tested code by code" (authors' wording). Task 17: "and for 16 an effect beyond those thresholds is excluded" (authors' wording;
+%% nothing else changed), 181 words counting macros, 175 by texcount's rule (number macros not counted).
 %% CLINICIAN: "atrial fibrillation and flutter" (I48) and "fluid and electrolyte disorders" (E87) as short names.
 
 %% TODO: CCS concepts from https://dl.acm.org/ccs (required above two pages);

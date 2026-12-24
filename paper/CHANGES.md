@@ -405,3 +405,30 @@ Conflicts: none. Every agent-written file matched its registered hash. `lesaude_
 
 **Outside paper/ (non-paper change)**
 - none
+
+## 2026-12-24, task 17: last text pass (Discussion and Section 5.3 wording, abstract clause, conference header, appendix float fix, refs.bib, review checklist)
+
+Conflicts: none. Every agent-written file matched its registered hash. `lesaude_dynamics.pdf` (Overleaf build of 18:40) and `raw.log` (18:41) are new user builds; they were read (pymupdf, text and line positions) and only re-registered. In that build the main text ended about 5 lines lower than in the 18:02 build, against the agent's estimate of 2 lines higher. Through page 6 the text sits where it did (the Section 5.3 cut was absorbed by Sections 1 and 2 and by about 4 lines of stretched glue in page 4's left column, where the propositions are); on page 7 the "Signatures" heading no longer fit at the foot of the right column and moved to page 8. From this task on, every added line is offset within its own section. No tex was compiled; no result was added.
+
+**Created**
+- `REVIEW_CHECKLIST.md` (not for Overleaf): every CLINICIAN, AUTHORS and VERIFY mark and every TODO in `paper/`, one line each with its section, file and line, the sentence or field and the question; grouped by who answers: the clinician (29), the advisor or authors (12), the user (7, three of them stale marks to delete).
+
+**Modified**
+- `sections/07_discussion.tex`: paragraph 3's first sentence is now "ECG-FM detected more positive controls than $\mathbf{b}$ but nothing that classical measurements miss (Section 6.4); we read the bottleneck as the labels." (it contradicted Section 6.4), the next sentence tightened as the authors wrote it; the added line is offset in paragraph 1 ("built on diagnosis codes" to "built on codes", "Of the 30 codes tested" to "Of 30 codes", "proxies of the context with no route to the outcome, and a clinical margin on the outcome" to "no-route proxies of the context and a clinical margin"). 194 words, was 202.
+- `sections/05_validation.tex`: Section 5.3's last paragraph: "Our estimator tracked the oracle up to γ = 2 (0.04 there), beyond the real codes' band (shaded in Figure 3), but reached 0.40 at γ = 4, and 0.48 by its test." (existing macros); its added line is offset in the paragraph before it, where "(Table 8 gives each with its draw counts)" became "(Table 8)", the table showing them. 1103 words, was 1106.
+- `sigconf.tex` (user-owned; changed as the task asked): abstract clause "and for 16 an effect beyond those thresholds is excluded", nothing else in the abstract changed (181 words counting macros, 175 by texcount's rule; one over the 180 budget counting macros; same line count); `\acmConference` date "August 1--5, 2027" and venue "San Jose, CA, USA", as the authors took them from the track's call; the rights comment updated.
+- `appendix/validation_details.tex`: `\input{tables/validation_paired}` (Table 8) moved from after D.3's last paragraph to the start of D.3; the `\clearpage` at the end of the file and its comment removed, with a note.
+- `appendix/proofs.tex`: the `\clearpage` that flushes deferred floats before acmart's `\balance` now ends the last appendix, with the explanation. Cause of the near-empty page 14 in the 18:40 build: Table 8 was input after D.3's last paragraph, when the column already held text, so the [t] float was deferred to the next column; the `\clearpage` before Appendix E then flushed it onto a page of its own and started E on page 15. Input at the start of D.3, the table is queued while D.3 still has a column to come (page 13, right column, in that build); at the end of the last appendix the `\clearpage` still outputs any queued float before `\balance` (the blank-figure fix of 2026-12-23) without breaking the appendices. To be confirmed by the next build.
+- `refs.bib` (author-verified file; changed as the task asked; every key kept): `tchetgen2020proximal` replaced with the published version (Statistical Science 39(3), 375--390, 2024, doi 10.1214/23-STS911; title "An Introduction to Proximal Causal Inference") and its VERIFY comment removed; `paule1982consensus` pages 377--385 and doi 10.6028/jres.087.022; `lipsitch2010negative` pages 383--388 with a VERIFY comment (pages not checked against a source).
+- `MANIFEST.md`: hashes of the files above; new row for `REVIEW_CHECKLIST.md`; roles of `refs.bib`, `appendix/validation_details.tex` and `appendix/proofs.tex` updated; `lesaude_dynamics.pdf` and `raw.log` re-registered.
+
+**Main text, net change in lines (estimate from the 18:40 build's last-line lengths, robust for 63 to 67 characters a line)**: abstract 0 (+12 characters on a 30-character last line); Section 5: +1 (5.3 last paragraph) and -1 (the Table 8 pointer); Section 7: +1 (paragraph 3) and -1 (paragraph 1); the header changes no line of text. Net 0.
+
+**Deleted**
+- none
+
+**Regenerated**
+- none
+
+**Outside paper/ (non-paper change)**
+- none
