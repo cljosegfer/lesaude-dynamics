@@ -28,9 +28,6 @@
 \newcommand{\FindingsIFortyFourQRSd}{$+7.6$}  % outputs/codemap/codemap.json results.I44.features[qrs duration (m), m].theta (ms, machine QRS duration)
 \newcommand{\FindingsIFortyFourQRSdLo}{3.4}   % outputs/codemap/codemap.json results.I44.features[qrs duration (m), m].ci95[0]
 \newcommand{\FindingsIFortyFourQRSdHi}{11.8}  % outputs/codemap/codemap.json results.I44.features[qrs duration (m), m].ci95[1]
-\newcommand{\FindingsIFortyFourQTc}{$+9.6$}   % outputs/codemap/codemap.json results.I44.features[qtc (m), m].theta (ms, Bazett)
-\newcommand{\FindingsIFortyFourQTcLo}{2.4}    % outputs/codemap/codemap.json results.I44.features[qtc (m), m].ci95[0]
-\newcommand{\FindingsIFortyFourQTcHi}{16.8}   % outputs/codemap/codemap.json results.I44.features[qtc (m), m].ci95[1]
 \newcommand{\FindingsIFortyFiveQRSd}{$+9.6$}  % outputs/codemap/codemap.json results.I45.features[qrs duration (m), m].theta (ms, machine QRS duration)
 \newcommand{\FindingsIFortyFiveQRSdLo}{5.5}   % outputs/codemap/codemap.json results.I45.features[qrs duration (m), m].ci95[0]
 \newcommand{\FindingsIFortyFiveQRSdHi}{13.7}  % outputs/codemap/codemap.json results.I45.features[qrs duration (m), m].ci95[1]
@@ -41,6 +38,7 @@
 \newcommand{\FindingsBootGrounded}{2}         % outputs/codemap/codemap.json counts.class_bootstrap['grounded'] (percentile bootstrap, margin Gamma2_boot)
 \newcommand{\FindingsBootUngrounded}{9}       % outputs/codemap/codemap.json counts.class_bootstrap['ungrounded'] (percentile bootstrap, margin Gamma2_boot)
 \newcommand{\FindingsBootInconclusive}{19}    % outputs/codemap/codemap.json counts.class_bootstrap['inconclusive'] (percentile bootstrap, margin Gamma2_boot)
+\newcommand{\FindingsEEightySevenBootLo}{0.0292}% outputs/codemap/codemap.json results.E87.bootstrap.lo (percentile bootstrap; against \ValidationProfileAdmission, gamma.json by_profile.admission.Gamma2 0.0289)
 \newcommand{\FindingsITwentyFiveHalvesLo}{0.009}% outputs/codemap/codemap.json results.I25.pooled.lo (halves)
 \newcommand{\FindingsITwentyFiveHalvesQ}{0.036}% outputs/codemap/codemap.json results.I25.pooled.q (halves)
 \newcommand{\FindingsAlignCos}{$+0.001$}      % outputs/codemap/alignment.json a.mean_cos_crossfit (cross-fitted mean pairwise cosine)
@@ -85,13 +83,11 @@
 \newcommand{\FindingsDistSegment}{0.89}       % outputs/phase05/10_0.5a_b/distance_ratio.json between-episode items.intra.median_ratio (changed over stable)
 \newcommand{\FindingsDistSegmentLo}{0.80}     % ... intra.median_ratio_ci95[0]
 \newcommand{\FindingsDistSegmentHi}{1.01}     % ... intra.median_ratio_ci95[1]
-\newcommand{\FindingsFMDims}{64}              % outputs/fm/gate/gate.md raw64 (the primary 64-component latent)
-\newcommand{\FindingsFMPositive}{3}           % outputs/fm/gate/gate.md raw64: positive controls with lower bound > 0 (I44, I47, I48)
-\newcommand{\FindingsFMPositiveB}{1}          % outputs/fm/gate/gate.md b comparator: positive controls with lower bound > 0 (I48)
+\newcommand{\FindingsFMPositive}{3}           % outputs/fm/excess/excess.md controls table: positive controls whose Delta fm64 lower bound > the FM's corrected Gamma2 (0.0094): I44, I47, I48 (quarters; = gate.md raw64, lower bound > 0)
+\newcommand{\FindingsFMPositiveB}{1}          % outputs/fm/excess/excess.md controls table: positive controls whose b lower bound > b's corrected Gamma2 (0.0115): I48 (quarters; = gate.md b comparator)
 \newcommand{\FindingsFMValidation}{0}         % outputs/fm/excess/excess.md controls table: validation controls whose Delta fm64 lower bound > the FM's corrected Gamma2 (0.0094)
 \newcommand{\FindingsFMValidationB}{1}        % outputs/fm/excess/excess.md controls table: validation controls whose b lower bound > b's corrected Gamma2 (0.0115): J06 (halves)
 \newcommand{\FindingsFMHits}{4}               % outputs/fm/excess/excess.json hits (lower bound on r = Delta fm64 - A Delta b above Gamma2_r: I44, I48, I95, E87)
-\newcommand{\FindingsECGFMCiteTODO}{\TODO{cite ECG-FM}}% PLACEHOLDER: refs.bib has no entry for ECG-FM; the authors add it (refs.bib is user-verified)
 \newcommand{\FindingsAxisLinear}{0.03}        % outputs/codemap/caption.txt (symmetric-log axis, linear threshold)
 \newcommand{\FindingsColorClip}{0.5}          % outputs/codemap/caption.txt (heatmap colours clipped)
 \newcommand{\FindingsShownFeatures}{17}       % outputs/codemap/caption.txt (features shown; BH over 18 = \MethodReadoutFeatures, PR included)

@@ -264,3 +264,30 @@ Conflicts: none. Only `raw.log` and `lesaude_dynamics.pdf` (Overleaf build of 10
 
 **Outside paper/ (non-paper change)**
 - none
+
+## 2026-12-24, task 12: Section 6 fixes; ECG-FM in Section 2 and refs.bib
+
+Conflicts: none (every registered hash matched before the task; no unlisted file).
+
+**Created**
+- none
+
+**Modified**
+- `sections/06_findings.tex`: (1) 6.1: E87's onsets "may come" with acute illness (hedged); its CLINICIAN mark reworded to match. (2) 6.2: the text now says that with percentile-bootstrap intervals E87 clears the admission-only margin only narrowly (`\FindingsEEightySevenBootLo` 0.0292 against `\ValidationProfileAdmission` 0.0289); the authors' note that held it became a source comment. (3) 6.2: the paragraph on real pairs with the care setting withheld cut; its text, numbers (I50 0.79 [−0.54, 3.89], K22 1.05 [0.34, 1.89]) and source kept in a `% CUT in task 12` comment, its macros left defined. (4) 6.3: I50 described as relative T-wave flattening that comes with I50 onsets, beyond what their heart-rate change predicts (CLINICIAN mark kept, reworded); I44 given by its QRS-duration change only (I44's QTc dropped from the text, kept in the source comment); I45 keeps QRS duration and QTc. (5) 6.4: the ECG-FM sentences rewritten: one criterion for both control sets, a lower bound above the representation's own margin (3 of 5 positive controls and 0 of 11 validation controls for ECG-FM, against 1 and 1 (J06, on halves) for b); the broken sentence on the 4 hits rewritten ("the part of the ECG-FM change that b does not predict linearly cleared its own margin, with Benjamini–Hochberg control, for 4 codes"); the description of ECG-FM moved to Section 2 and replaced by `\citep{mckeen2024ecgfm}`. (6) Every interval in brackets: I48's and J06's heart rate, I44's and I45's QRS duration, I45's QTc; the first readout interval says "patient-bootstrap 95% intervals here and below". Source comments updated. 714 words of body text (was 748).
+- `sections/02_data.tex` (Signal representations): one sentence on ECG-FM (a transformer foundation model whose self-supervised pretraining included MIMIC-IV-ECG without labels; its 768-dimensional embedding reduced to the 64 principal components of its stable-pair changes; used only in the pre-specified secondary analysis of Section 6.4), cited as `mckeen2024ecgfm`; the authors' TODO comment on ECG-FM removed; source comment extended. 1,039 words (was 1,000).
+- `refs.bib`: `mckeen2024ecgfm` appended in a dated block marked VERIFY (authors as "McKeen, Kaden and others": the full list was not given).
+- `scripts/make_findings_numbers.py`: `\FindingsEEightySevenBootLo` added; `\FindingsFMPositive` and `\FindingsFMPositiveB` now count positive controls with a lower bound above the representation's own margin (excess.md controls table; asserted equal to the gate's lower-bound-above-zero counts); `\FindingsFMDims` removed (the text uses `\DataDimFMPC`, asserted 64); I44's QTc macros removed (assertion kept for I45); the `\FindingsECGFMCiteTODO` placeholder removed.
+- `scripts/make_data_numbers.py`: `\DataDimFM` (768, outputs/fm/ecgfm_emb.json emb_dim) and `\DataDimFMPC` (64, the loadings' shape in outputs/fm/gate/proj_raw64.npz, asserted (768, 64)).
+- `MANIFEST.md`: hashes of the files above.
+
+**Deleted**
+- none
+
+**Regenerated**
+- `numbers/findings_numbers.tex`: 88 macros (92 − 5 + 1), no `\TODO` placeholder.
+- `numbers/data_numbers.tex`: two macros added; every other line identical (diffed).
+- `tables/data_recording_route.tex`: identical content.
+- `figures/fig_findings_codemap.pdf`: re-copied, identical bytes.
+
+**Outside paper/ (non-paper change)**
+- none

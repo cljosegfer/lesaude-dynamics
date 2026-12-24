@@ -155,11 +155,12 @@ def feature_macros(prefix, code, name, source, d, label):
 feature_macros("FindingsIFortyEightHR", "I48", "hr", "b", 1, "bpm")
 assert feat("I48", "rr_irr", "b")["excludes_0"]                         # named in the text, not quantified
 feature_macros("FindingsJZeroSixHR", "J06", "hr", "b", 1, "bpm")
+# I44: QRS duration only (outputs/codemap/NOTE.md: its HR and QTc marks are not relied on; never PR); I45: both
 for code, tag in (("I44", "IFortyFour"), ("I45", "IFortyFive")):
     q = feature_macros(f"Findings{tag}QRSd", code, "qrs duration (m)", "m", 1, "ms, machine QRS duration")
-    t = feature_macros(f"Findings{tag}QTc", code, "qtc (m)", "m", 1, "ms, Bazett")
-    assert q["excludes_0"] and t["excludes_0"]
-    assert R[code]["class"] != "grounded"
+    assert q["excludes_0"] and R[code]["class"] != "grounded"
+t = feature_macros("FindingsIFortyFiveQTc", "I45", "qtc (m)", "m", 1, "ms, Bazett")
+assert t["excludes_0"]
 
 # halves sensitivity: which codes change class
 moves = {c: (R[c]["class"], R[c]["class_pooled"]) for c in R if R[c]["class"] != R[c]["class_pooled"]}
@@ -194,9 +195,12 @@ assert e87["lo"] > variants["profile admission"] > variants["profile both"]
 for k, mac in (("calibrated PM", "ValidationCalPM"), ("profile admission", "ValidationProfileAdmission"),
                ("percentile bootstrap", "ValidationMarginBoot")):
     assert f"{variants[k]:.{len(existing(mac).split('.')[1])}f}" == existing(mac), (k, mac)  # the text cites these
-# E87's percentile-bootstrap lower bound, the inference those margins were built with, also clears the admission
-# profile margin, narrowly (0.0292 against 0.0289); kept in the source comment, not in the text
-assert R["E87"]["bootstrap"]["lo"] > variants["profile admission"]
+# E87's percentile-bootstrap lower bound, the inference the profile margins were built with, clears the admission-only
+# margin only narrowly (0.0292 against 0.0289); stated in the text (task 12)
+e87b = R["E87"]["bootstrap"]["lo"]
+assert variants["profile admission"] < e87b < variants["profile admission"] + 0.001
+add("FindingsEEightySevenBootLo", num(e87b, 4), f"{src} results.E87.bootstrap.lo (percentile bootstrap; against "
+    "\\ValidationProfileAdmission, gamma.json by_profile.admission.Gamma2 0.0289)")
 
 # which classes would change with a smaller margin (margin -> 0, BH unchanged): ungrounded or inconclusive codes with
 # lower bound > 0 and q < 0.05
@@ -314,10 +318,20 @@ gate = (OUT / "fm" / "gate" / "gate.md").read_text()
 m_fm = re.search(r"\| raw64 \| primary \| ([A-Z0-9, ]+) \((\d)\) \| yes \|", gate)
 m_b = re.search(r"\| b \| comparator \| ([A-Z0-9, ]+) \((\d)\) \|", gate)
 assert m_fm and m_b and m_fm.group(1) == "I44, I47, I48" and m_b.group(1) == "I48"
-add("FindingsFMDims", 64, "outputs/fm/gate/gate.md raw64 (the primary 64-component latent)")
-add("FindingsFMPositive", m_fm.group(2), "outputs/fm/gate/gate.md raw64: positive controls with lower bound > 0 (I44, I47, I48)")
-add("FindingsFMPositiveB", m_b.group(2), "outputs/fm/gate/gate.md b comparator: positive controls with lower bound > 0 (I48)")
+assert int(existing("DataDimFMPC")) == 64                                # the text uses \\DataDimFMPC (raw64)
 exm = (OUT / "fm" / "excess" / "excess.md").read_text()
+# one criterion for positive and validation controls: lower bound above the representation's own corrected margin
+# (Delta fm64 against the FM's Gamma2 0.0094, b against b's 0.0115); positive controls on quarters, validation on halves
+pc = re.findall(r"^\| (I4\d) \| positive \| .*? \| (yes|no) \| (?:yes|no) \| .*? \| (?:yes|no) \| .*? \| (yes|no) \|$", exm, re.M)
+assert [c for c, _, _ in pc] == ["I44", "I45", "I47", "I48", "I49"], pc
+fm_pc = [c for c, f, _ in pc if f == "yes"]
+b_pc = [c for c, _, bb in pc if bb == "yes"]
+assert fm_pc == ["I44", "I47", "I48"] and b_pc == ["I48"], (fm_pc, b_pc)
+assert fm_pc == m_fm.group(1).split(", ") and b_pc == [m_b.group(1)]   # the gate's lower-bound-above-zero rule agrees
+add("FindingsFMPositive", len(fm_pc), "outputs/fm/excess/excess.md controls table: positive controls whose Delta fm64 "
+    "lower bound > the FM's corrected Gamma2 (0.0094): I44, I47, I48 (quarters; = gate.md raw64, lower bound > 0)")
+add("FindingsFMPositiveB", len(b_pc), "outputs/fm/excess/excess.md controls table: positive controls whose b lower bound "
+    "> b's corrected Gamma2 (0.0115): I48 (quarters; = gate.md b comparator)")
 c1 = re.findall(r"^\| ([A-Z]\d\d) \| C1 \| .*? \| (yes|no) \| (?:yes|no) \| .*? \| (?:yes|no) \| .*? \| (yes|no) \|$", exm, re.M)
 assert len(c1) == 11, c1
 fm_c1 = [c for c, f, _ in c1 if f == "yes"]
@@ -335,8 +349,7 @@ add("FindingsFMHits", len(hits), "outputs/fm/excess/excess.json hits (lower boun
     "Gamma2_r: I44, I48, I95, E87)")
 for c in hits:
     assert re.search(rf"^\| {c} \| [^|]*\| .*classical signature visible in b/m \|$", rd, re.M), c
-todo("FindingsECGFMCiteTODO", "cite ECG-FM", "refs.bib has no entry for ECG-FM; the authors add it (refs.bib is "
-     "user-verified)")
+# ECG-FM is cited as \\citep{mckeen2024ecgfm} (refs.bib, % VERIFY; task 12); no placeholder left
 
 # ================================================================ figure caption numbers (caption.txt)
 (lin,) = re.search(r"symmetric-logarithmic with linear threshold ([\d.]+)", cap).groups()

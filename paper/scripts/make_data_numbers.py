@@ -25,6 +25,8 @@ file is checked against its recorded SHA-256 and is only read.
   outputs/gonogo_part1/recording_route.json   recording-route odds ratios and rates (gonogo/part1/recording_route.py)
   outputs/gonogo_part1/gain_c1.log            clean onsets and groups of the cardiac codes (Phase 0, label counts only)
   outputs/gonogo_part1/gain/clean_bhm_{h,m}_z_I48.json   dimensions of h and m
+  outputs/fm/ecgfm_emb.json, outputs/fm/gate/proj_raw64.npz   ECG-FM embedding size and its 64 principal components
+                                              (loadings only; the secondary analysis of Section 6)
   outputs/gonogo_part1/measurements.log       share of cross-stay ECGs with no PR interval and the median PR that fills
                                               it (gonogo/part1/measurements.py, lines 110-111)
   gonogo/part1/control_roles.json             recording profile of the 33 pool codes (label statistics, 2026-10-25)
@@ -364,6 +366,15 @@ assert dims["b"][0] == gamma["noise_floor"]["all folds"][1]["dims"]
 add("DataDimB", dims["b"][0], f"{dims['b'][1]} dims")
 add("DataDimM", dims["m"][0], f"{dims['m'][1]} dims")
 add("DataDimH", dims["h"][0], f"{dims['h'][1]} dims")
+# ECG-FM (secondary analysis): embedding size and the principal components of stable-pair changes it is reduced to
+fm_meta = json.loads((OUT / "fm" / "ecgfm_emb.json").read_text())
+with np.load(OUT / "fm" / "gate" / "proj_raw64.npz") as proj:
+    w_shape = proj["W"].shape                                   # loadings only, (embedding size, components)
+assert w_shape == (fm_meta["emb_dim"], 64)
+add("DataDimFM", fm_meta["emb_dim"], "outputs/fm/ecgfm_emb.json emb_dim (ECG-FM pretrained checkpoint, mean-pooled "
+    "final-layer output)")
+add("DataDimFMPC", w_shape[1], "outputs/fm/gate/proj_raw64.npz W.shape[1] (raw64, the primary variant: centred PCA of "
+    "the embedding changes of the stable usable between-episode pairs of folds 0-9; plan rev. 20, 'PCA')")
 # m's PR: missing where the device reports no P onset, filled with the median (gonogo/part1/measurements.py:110-111)
 mlog = P1 / "measurements.log"
 (pr_missing,) = [float(x) for x in re.search(r"missing \(cross-stay ECGs\):.*?\bpr ([\d.]+)", mlog.read_text()).groups()]
