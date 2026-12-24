@@ -22,6 +22,7 @@ section needs but no output holds are written as visible \\TODO placeholders and
   outputs/part2/compare/driver_delta_p.csv        per-code direction (avoids / seeks the context)
   outputs/part2/latent_sweep/summary.json         latent sweep: our estimator's test reading (lower bound > margin)
   outputs/part2/baseline1/pilot.json              baselines' epoch count
+  outputs/part2/paired/paired.json                paired comparison by draw, our estimator vs. each baseline
   gonogo/part2/{latent,semisynth,baseline1,baseline2}.py   generator and baseline constants
   outputs/phase05/9_3e_b/gamma.json               the pre-specified usability check (percentile bootstrap), profile margins
   outputs/phase05/9_3e_b/margin_sensitivity.json  permuted-label check of the bootstrap, calibrated readings
@@ -259,6 +260,13 @@ for tag, m in METH.items():
 add("ValidationSemiAUROCBOne", num(b["baseline1_adamw"]["1.0"]["AUROC"], 2), f"{src_cm} b.baseline1_adamw.1.0.AUROC")
 add("ValidationSemiAUROCBTwo", num(b["baseline2"]["1.0"]["AUROC"], 2), f"{src_cm} b.baseline2.1.0.AUROC")
 assert "Baseline 2 = decoupled AdamW" in (P2 / "compare" / "table.md").read_text()
+# baseline 1 with its pre-declared optimizer (Adam): Appendix D.3 only
+adam = b["baseline1"]["1.0"]["UC"]
+(adam_plan,) = grab(plan, r"Baseline 1 keeps its pre-declared optimizer \(Adam\) for C2;\*\* its C2 entry stays (0\.\d+)", "plan rev. 17")
+assert f"{adam:.3f}" == adam_plan, (adam, adam_plan)
+assert adam > b["baseline1_adamw"]["1.0"]["UC"], "the AdamW run is no longer the more favorable one for baseline 1"
+add("ValidationAppBOneAdamUC", num(adam, 2), f"{src_cm} b.baseline1.1.0.UC (baseline 1 with Adam, its pre-declared "
+    f"optimizer; = plan rev. 17 item 3, {adam_plan})")
 
 # baseline settings
 b1_py = (REPO / "gonogo/part2/baseline1.py").read_text()
@@ -463,10 +471,32 @@ prof = [frozen["C0"][k]["profile"] for k in c1]
 add("ValidationControlsAdmission", prof.count("admission"), f"{src_fz} C0.<validation control>.profile == 'admission'")
 
 # ================================================================ placeholders
-todo("ValidationPairedTODO", "paired comparison, our test vs.\\ each baseline on the same draws",
-     "no output holds a paired comparison (difference in false grounding per draw with a draw-bootstrap CI); it would "
-     "pair outputs/part2/semisynth/sweep_rows.csv (our estimator) with outputs/part2/baseline{1,2}_adamw/rows_semisynth.csv "
-     "and outputs/part2/latent_sweep/summary_rows.csv by draw")
+# ================================================================ paired comparison (outputs/part2/paired)
+pj_path = P2 / "paired" / "paired.json"
+pj = load(pj_path)
+src_p = rel(pj_path)
+assert pj["settings"]["difference"] == "baseline share minus Part 1 share"
+assert pj["settings"]["metrics"]["effect"] == "codes with an effect (G + GC)"
+PAIR = {"BOne": ("baseline1_adamw", "baseline1_adamw"), "BTwo": ("baseline2_adamw", "baseline2")}
+for tag, (pk, ck) in PAIR.items():
+    for gtag, g in (("Zero", "0.0"), ("One", "1.0")):
+        for mtag, m in (("UC", "UC"), ("Eff", "effect")):
+            x = pj["paired"][pk][g][m]
+            n = x["n_draws"]
+            assert n == int(n_draw_ss) and x["draws_baseline_more"] + x["draws_baseline_fewer"] + x["draws_equal"] == n
+            lo, hi = x["ci95"]
+            # the text: baseline flags more UC and fewer codes with an effect; every interval excludes zero
+            assert (lo > 0 and x["diff_mean"] > 0) if m == "UC" else (hi < 0 and x["diff_mean"] < 0), (pk, g, m)
+            if m == "UC":   # the unpaired means are the shares already in the text (compare.json)
+                assert abs(x["baseline_mean"] - b[ck][g]["UC"]) < 1e-9 and abs(x["part1_mean"] - b["part1"][g]["UC"]) < 1e-9
+            d = x["diff_mean"]
+            name = f"ValidationPair{mtag}{tag}{gtag}"
+            add(name, f"${d:+.2f}$", f"{src_p} paired.{pk}.{g}.{m}.diff_mean (baseline minus ours, "
+                "mean over draws; baselines averaged over seeds first)")
+            add(name + "Lo", num(lo, 2), f"{src_p} paired.{pk}.{g}.{m}.ci95[0] (draw bootstrap, 10,000 resamples)")
+            add(name + "Hi", num(hi, 2), f"{src_p} paired.{pk}.{g}.{m}.ci95[1]")
+            add(name + "Draws", f"{x['draws_baseline_more']}/{x['draws_baseline_fewer']}/{x['draws_equal']}",
+                f"{src_p} paired.{pk}.{g}.{m}.draws_baseline_more/fewer/equal (of {n} draws)")
 
 # ---------------------------------------------------------------- write the numbers file
 NUMBERS.parent.mkdir(parents=True, exist_ok=True)

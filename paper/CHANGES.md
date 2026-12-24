@@ -213,3 +213,26 @@ Conflicts: none. `raw.log` differed from its registered hash because the authors
 
 **Outside paper/ (non-paper change)**
 - none
+
+## 2026-12-24, task 10: Section 5 follow-up (paired comparison, out-of-sample scoring)
+
+Conflicts: `refs.bib` differed from its registered hash: the authors replaced the two 2026-12-24 entries with Google Scholar BibTeX under the same keys. It was not touched by the agent and is only re-registered (role updated). `raw.log` and `lesaude_dynamics.pdf` (new Overleaf build, 10:12) are user-owned and only re-registered; that build no longer shows the two overfull boxes fixed in task 9. Nothing was compiled; frozen files and outputs were only read. No new statistics: the new macros read `outputs/part2/paired/paired.json` (written by the experiment session) and one stored share of `outputs/part2/compare/compare.json`.
+
+**Created**
+- none
+
+**Modified**
+- `sections/05_validation.tex`: (1) 5.3: `\ValidationPairedTODO` replaced by two sentences on the paired comparison at $\gamma_{\mathrm{mix}}=0$ and 1 (each baseline flags more confounded codes without an effect and fewer codes with an effect than our estimator; every paired interval excludes zero; draws more/fewer/same beside each interval; the intervals are coarse with 8 draws). (2) 5.3 and the Figure 3 caption: the F1 threshold is fit on the unconfounded codes with and without an effect, so the confounded codes are scored out of sample (checked in `gonogo/part2/compare_methods.py`, `baseline1.py` `score_rows` and `latent_sweep.py` `cmd_summary`). (4) 5.3: adding the no-route codes changed nothing further. (5) 5.3: a dependence of the residual variance alone cannot ground a code. (6) 5.4: the 2026-11-11 sentence split in two; the earlier test named once ("the label-permutation test we used before"). Comments: the paired source replaces the TODO comment; the `\ValidationRecoveryTODO` comment line, which task 9 reported as removed but had stayed, is now removed; the Adam NOTE points to Appendix D.3; the refs comment records the authors' verification. 1,281 words (texcount-like; 1,394 with each number macro counted as a word), from 1,136.
+- `appendix/validation_details.tex` (D.3): the out-of-sample clause on the F1 threshold; one sentence on baseline 1 trained with Adam (0.20 at $\gamma_{\mathrm{mix}}=1$, plan rev. 17 item 3), the AdamW run being the more favorable one for the baseline; source comments extended.
+- `scripts/make_validation_numbers.py`: 32 `\ValidationPair*` macros (difference, interval, draws more/fewer/same, per baseline, $\gamma_{\mathrm{mix}}$ and metric) from `paired.json`, with assertions that every interval excludes zero in the stated direction, that the counts sum to the 8 draws and that the unpaired means equal `compare.json`; `\ValidationAppBOneAdamUC` (checked against plan rev. 17); the `\ValidationPairedTODO` placeholder removed.
+- `MANIFEST.md`: hashes of the files above; `refs.bib`, `raw.log` and `lesaude_dynamics.pdf` re-registered.
+
+**Deleted**
+- none
+
+**Regenerated**
+- `numbers/validation_numbers.tex`: 199 macros (167 − 1 + 33), no `\TODO` placeholder left.
+- `tables/validation_calibration.tex`: rewritten with identical content.
+
+**Outside paper/ (non-paper change)**
+- none

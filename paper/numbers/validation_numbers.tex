@@ -8,170 +8,202 @@
 % =============================================================================
 \providecommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 
-\newcommand{\ValidationCovDraws}{20}            % outputs/part2/latent/validate_rev11.json draws
-\newcommand{\ValidationCovCodesNull}{240}        % outputs/part2/latent/validate_rev11.json summary['0 (U codes)'].n (codes without an effect)
-\newcommand{\ValidationCovNull}{0.950}             % outputs/part2/latent/validate_rev11.json summary['0 (U codes)'].coverage (bias-corrected interval)
-\newcommand{\ValidationCovNullPerc}{1.000}         % outputs/part2/latent/validate_rev11.json summary['0 (U codes)'].coverage_percentile
-\newcommand{\ValidationCovCodesEffect}{120}      % outputs/part2/latent/validate_rev11.json summary[<scale> (G codes)].n (each scale)
-\newcommand{\ValidationCovHalf}{0.967}             % outputs/part2/latent/validate_rev11.json summary['0.5× (G codes)'].coverage
-\newcommand{\ValidationCovHalfPerc}{0.992}         % outputs/part2/latent/validate_rev11.json summary['0.5× (G codes)'].coverage_percentile
-\newcommand{\ValidationCovOne}{0.950}              % outputs/part2/latent/validate_rev11.json summary['1.0× (G codes)'].coverage
-\newcommand{\ValidationCovOnePerc}{0.967}          % outputs/part2/latent/validate_rev11.json summary['1.0× (G codes)'].coverage_percentile
-\newcommand{\ValidationCovTwo}{0.942}              % outputs/part2/latent/validate_rev11.json summary['2.0× (G codes)'].coverage
-\newcommand{\ValidationCovTwoPerc}{0.950}          % outputs/part2/latent/validate_rev11.json summary['2.0× (G codes)'].coverage_percentile
-\newcommand{\ValidationCovFour}{0.950}             % outputs/part2/latent/validate_rev11.json summary['4.0× (G codes)'].coverage
-\newcommand{\ValidationCovFourPerc}{0.942}         % outputs/part2/latent/validate_rev11.json summary['4.0× (G codes)'].coverage_percentile
-\newcommand{\ValidationCovEffectMin}{0.942}        % outputs/part2/latent/validate_rev11.json min of summary[<scale> (G codes)].coverage
-\newcommand{\ValidationCovEffectMax}{0.967}        % outputs/part2/latent/validate_rev11.json max of summary[<scale> (G codes)].coverage
-\newcommand{\ValidationCovStop}{0.93}             % outputs/part2/latent/validate_rev11.json verdict (pre-specified stop: coverage at theta = 0 below this; plan rev. 11)
-\newcommand{\ValidationCovQdf}{0.92}              % outputs/part2/latent/validate_rev11.json Q_over_df_permuted_labels.U.Q_over_df (new variance)
-\newcommand{\ValidationCovZsd}{0.96}              % outputs/part2/latent/validate_rev11.json Q_over_df_permuted_labels.U.z_sd
-\newcommand{\ValidationCRTDrawSets}{16}         % outputs/part2/semisynth/crt_validation.json draws
-\newcommand{\ValidationCRTCodes}{96}            % outputs/part2/semisynth/crt_validation.json codes_per_estimator (codes without an effect)
-\newcommand{\ValidationCRTLevel}{0.05}            % outputs/part2/semisynth/crt_validation.md ('rejection at p < 0.05')
-\newcommand{\ValidationCRTRej}{4}              % outputs/part2/semisynth/crt_validation.json summary.part1.crt.rejections
-\newcommand{\ValidationCRTRate}{0.042}             % outputs/part2/semisynth/crt_validation.json summary.part1.crt.rate
-\newcommand{\ValidationCRTLo}{0.011}               % outputs/part2/semisynth/crt_validation.json summary.part1.crt.cp95[0] (Clopper-Pearson)
-\newcommand{\ValidationCRTHi}{0.103}               % outputs/part2/semisynth/crt_validation.json summary.part1.crt.cp95[1]
-\newcommand{\ValidationCRTKS}{0.94}               % outputs/part2/semisynth/crt_validation.json summary.part1.crt_p_uniform_ks (KS test of the CRT p-values against U(0, 1))
-\newcommand{\ValidationCRTRejOracle}{4}        % outputs/part2/semisynth/crt_validation.json summary.oracle.crt.rejections
-\newcommand{\ValidationCRTRateOracle}{0.042}       % outputs/part2/semisynth/crt_validation.json summary.oracle.crt.rate
-\newcommand{\ValidationCRTLoOracle}{0.011}         % outputs/part2/semisynth/crt_validation.json summary.oracle.crt.cp95[0] (Clopper-Pearson)
-\newcommand{\ValidationCRTHiOracle}{0.103}         % outputs/part2/semisynth/crt_validation.json summary.oracle.crt.cp95[1]
-\newcommand{\ValidationCRTKSOracle}{0.66}         % outputs/part2/semisynth/crt_validation.json summary.oracle.crt_p_uniform_ks (KS test of the CRT p-values against U(0, 1))
-\newcommand{\ValidationLatentDims}{39}          % outputs/part2/latent/calibration_b.json dim
-\newcommand{\ValidationLatentPatientShare}{0.49}  % outputs/part2/latent/calibration_b.json patient_share_b
-\newcommand{\ValidationLatentRSq}{0.25}           % outputs/part2/latent/calibration_b.json r2_change_from_state
-\newcommand{\ValidationLatentStable}{0.30}        % outputs/part2/latent/calibration_b.json stable_fraction
-\newcommand{\ValidationLatentQ}{0.30}             % outputs/part2/latent/calibration_b.json q_ed_only_t1 (ED-only next stay on stable pairs)
-\newcommand{\ValidationKappaAdm}{0.9}            % gonogo/part2/latent.py KAPPA_ADM (recording probability at an admission)
-\newcommand{\ValidationKappaEDFactor}{0.13}       % gonogo/part2/latent.py KAPPA_ED = KAPPA_ADM x this factor (ED-only next stay)
-\newcommand{\ValidationRiskAlpha}{0.75}           % gonogo/part2/latent.py ALPHA (risk-profile strength; also semisynth.py weights)
-\newcommand{\ValidationOnsetMin}{129}            % gonogo/part2/latent.py COUNTS (recorded onsets per injected code; min)
-\newcommand{\ValidationOnsetMax}{777}            % gonogo/part2/latent.py COUNTS (max)
-\newcommand{\ValidationVectorCount}{6}         % gonogo/part2/latent.py COUNTS (I47, I48, I49, one-feature, two-feature, diffuse)
-\newcommand{\ValidationGammaGrid}{0, 0.5, 1, 2 and 4}           % gonogo/part2/latent_sweep.py GAMMAS
-\newcommand{\ValidationGammaMax}{4}            % gonogo/part2/latent_sweep.py max(GAMMAS)
-\newcommand{\ValidationLatentDraws}{8}         % outputs/part2/compare/compare.json latent.<method>.<gamma>.draws
-\newcommand{\ValidationCodesPerKind}{6}        % outputs/part2/latent_sweep/summary.md ('6 G + 6 U + 6 UC + 3 GC' per draw and gamma) and outputs/part2/semisynth/sweep.md (6 G + 6 U + 6 UC per gamma_mix)
-\newcommand{\ValidationCodesGC}{3}             % outputs/part2/latent_sweep/summary.md and outputs/part2/semisynth/sweep.md (3 GC)
-\newcommand{\ValidationGammaMixGrid}{0, 0.25, 0.5, 0.75 and 1}        % gonogo/part2/semisynth.py GAMMAS (gamma_mix)
-\newcommand{\ValidationDriverOR}{10}            % gonogo/part2/semisynth.py DRIVER_OR (onset weight at an ED-only next stay against 1 otherwise)
-\newcommand{\ValidationDriverShare}{81}         % gonogo/go_no_go_plan.md rev. 12 result 3 (share of the driver's onsets at an ED-only next stay, %)
-\newcommand{\ValidationDriverPoolShare}{30}     % gonogo/go_no_go_plan.md rev. 12 result 3 (share of the pool, %)
-\newcommand{\ValidationSemiDraws}{8}           % outputs/part2/semisynth/sweep.md (draws)
-\newcommand{\ValidationMarginBoot}{0.0135}          % outputs/phase05/9_3e_b/gamma.json pooled.Gamma2 (percentile-bootstrap margin; = the margin of outputs/part2/semisynth/sweep.md and of the latent sweep)
-\newcommand{\ValidationSemiUCCodes}{48}         % outputs/part2/semisynth/sweep_rows.csv (UC rows per estimator and gamma_mix)
-\newcommand{\ValidationSemiTestUCMax}{1}       % outputs/part2/semisynth/sweep_rows.csv part1 UC: max over gamma_mix of #(lo > Gamma2_boot) (= sweep.md lo_gt_Gamma)
-\newcommand{\ValidationSemiTestUCOne}{0}       % outputs/part2/semisynth/sweep_rows.csv part1 UC at gamma_mix 1: #(lo > Gamma2_boot)
-\newcommand{\ValidationSemiGDetect}{0.83}         % outputs/part2/semisynth/sweep_rows.csv part1 G: share with lo > Gamma2_boot (40/48; = sweep.md 0.833)
-\newcommand{\ValidationSemiGCDetect}{1.00}        % outputs/part2/semisynth/sweep_rows.csv part1 GC at gamma_mix 1: share with lo > Gamma2_boot (24/24)
-\newcommand{\ValidationSemiUCBOne}{0.16}          % outputs/part2/compare/compare.json b.baseline1_adamw.1.0.UC (share above the oracle F1 threshold)
-\newcommand{\ValidationSemiUCBOneZero}{0.13}      % outputs/part2/compare/compare.json b.baseline1_adamw.0.0.UC (share above the oracle F1 threshold)
-\newcommand{\ValidationSemiUCBOneLo}{0.09}        % outputs/part2/compare/compare.json b.baseline1_adamw.1.0.UC_ci[0] (draw bootstrap)
-\newcommand{\ValidationSemiUCBOneHi}{0.22}        % outputs/part2/compare/compare.json b.baseline1_adamw.1.0.UC_ci[1]
-\newcommand{\ValidationBiasBOne}{0.60}            % outputs/part2/compare/compare.json b.baseline1_adamw.1.0.GC_bias (median sqrt(max(T, 0) / psi2_true))
-\newcommand{\ValidationBiasBOneZero}{0.61}        % outputs/part2/compare/compare.json b.baseline1_adamw.0.0.GC_bias
-\newcommand{\ValidationSemiUCBTwo}{0.19}          % outputs/part2/compare/compare.json b.baseline2.1.0.UC (share above the oracle F1 threshold)
-\newcommand{\ValidationSemiUCBTwoZero}{0.09}      % outputs/part2/compare/compare.json b.baseline2.0.0.UC (share above the oracle F1 threshold)
-\newcommand{\ValidationSemiUCBTwoLo}{0.10}        % outputs/part2/compare/compare.json b.baseline2.1.0.UC_ci[0] (draw bootstrap)
-\newcommand{\ValidationSemiUCBTwoHi}{0.29}        % outputs/part2/compare/compare.json b.baseline2.1.0.UC_ci[1]
-\newcommand{\ValidationBiasBTwo}{0.63}            % outputs/part2/compare/compare.json b.baseline2.1.0.GC_bias (median sqrt(max(T, 0) / psi2_true))
-\newcommand{\ValidationBiasBTwoZero}{0.58}        % outputs/part2/compare/compare.json b.baseline2.0.0.GC_bias
-\newcommand{\ValidationSemiUCOurs}{0.04}          % outputs/part2/compare/compare.json b.part1.1.0.UC (share above the oracle F1 threshold)
-\newcommand{\ValidationSemiUCOursZero}{0.02}      % outputs/part2/compare/compare.json b.part1.0.0.UC (share above the oracle F1 threshold)
-\newcommand{\ValidationSemiUCOursLo}{0.00}        % outputs/part2/compare/compare.json b.part1.1.0.UC_ci[0] (draw bootstrap)
-\newcommand{\ValidationSemiUCOursHi}{0.12}        % outputs/part2/compare/compare.json b.part1.1.0.UC_ci[1]
-\newcommand{\ValidationBiasOurs}{0.98}            % outputs/part2/compare/compare.json b.part1.1.0.GC_bias (median sqrt(max(T, 0) / psi2_true))
-\newcommand{\ValidationBiasOursZero}{1.01}        % outputs/part2/compare/compare.json b.part1.0.0.GC_bias
-\newcommand{\ValidationSemiUCOracle}{0.02}        % outputs/part2/compare/compare.json b.oracle.1.0.UC (share above the oracle F1 threshold)
-\newcommand{\ValidationSemiUCOracleZero}{0.02}    % outputs/part2/compare/compare.json b.oracle.0.0.UC (share above the oracle F1 threshold)
-\newcommand{\ValidationSemiUCOracleLo}{0.00}      % outputs/part2/compare/compare.json b.oracle.1.0.UC_ci[0] (draw bootstrap)
-\newcommand{\ValidationSemiUCOracleHi}{0.06}      % outputs/part2/compare/compare.json b.oracle.1.0.UC_ci[1]
-\newcommand{\ValidationBiasOracle}{0.98}          % outputs/part2/compare/compare.json b.oracle.1.0.GC_bias (median sqrt(max(T, 0) / psi2_true))
-\newcommand{\ValidationBiasOracleZero}{1.00}      % outputs/part2/compare/compare.json b.oracle.0.0.GC_bias
-\newcommand{\ValidationSemiAUROCBOne}{0.89}       % outputs/part2/compare/compare.json b.baseline1_adamw.1.0.AUROC
-\newcommand{\ValidationSemiAUROCBTwo}{0.88}       % outputs/part2/compare/compare.json b.baseline2.1.0.AUROC
-\newcommand{\ValidationBaselineLR}{$10^{-3}$}          % gonogo/part2/baseline1.py LR (also baseline 2)
-\newcommand{\ValidationBaselineWD}{$10^{-4}$}          % gonogo/part2/baseline1.py WD (decoupled under AdamW, plan rev. 17)
-\newcommand{\ValidationBaselineBatch}{1,024}       % gonogo/part2/baseline1.py BATCH
-\newcommand{\ValidationBaselineEpochs}{12}      % outputs/part2/baseline1/pilot.json best_epoch (fixed for both baselines)
-\newcommand{\ValidationBaselineSeeds}{3}       % outputs/part2/compare/compare.json latent/b fits = 3 x draws (24 per gamma); baseline2_adamw/summary.md '3 seeds'
-\newcommand{\ValidationProjWidth}{64}           % gonogo/part2/baseline1.py docstring (Proj_omega: Linear(action -> 64), two more layers of 64)
-\newcommand{\ValidationDynWidth}{256}            % gonogo/part2/baseline1.py docstring (Dyn_phi: Linear(state + 64 -> 256), residual block 256)
-\newcommand{\ValidationBootResamples}{10,000}       % gonogo/part2/compare_methods.py boot_ci(n_boot) (draw bootstrap of the per-draw shares)
-\newcommand{\ValidationCollapseRatio}{$10^{-4}$}       % gonogo/part2/compare_methods.py docstring (rev. 17 collapse criterion)
-\newcommand{\ValidationFlipPairs}{4,096}           % gonogo/part2/baseline1.py N_FLIP (pairs of the flip readout)
-\newcommand{\ValidationCenterK}{64}             % gonogo/part2/baseline2.py K_CENTER (actions averaged in the centering term)
-\newcommand{\ValidationDecompNaive}{0.29}         % outputs/part2/semisynth/decompose.json gamma_mix 1, naive (b_t only): UC CRT p < 0.05
-\newcommand{\ValidationDecompZ}{0.10}             % outputs/part2/semisynth/decompose.json gamma_mix 1, z-s: UC CRT p < 0.05
-\newcommand{\ValidationDecompOracleLo}{0.035}      % outputs/part2/semisynth/decompose.json gamma_mix 1, oracle: UC_crt_cp95[0] (Clopper-Pearson, as stored)
-\newcommand{\ValidationDecompOracleHi}{0.227}      % outputs/part2/semisynth/decompose.json gamma_mix 1, oracle: UC_crt_cp95[1]
-\newcommand{\ValidationSweepOracleCRT}{0.06}      % outputs/part2/semisynth/sweep_rows.csv oracle UC at gamma_mix 1: share with p_crt < 0.05 (= sweep.md crt_p_lt_05 0.062; the sweep's own noise draws)
-\newcommand{\ValidationLatUCBOneZero}{0.03}       % outputs/part2/compare/compare.json latent.baseline1_adamw.0.0.UC
-\newcommand{\ValidationLatUCBOneOne}{0.09}        % outputs/part2/compare/compare.json latent.baseline1_adamw.1.0.UC
-\newcommand{\ValidationLatUCBOneTwo}{0.13}        % outputs/part2/compare/compare.json latent.baseline1_adamw.2.0.UC
-\newcommand{\ValidationLatUCBOneFour}{0.76}       % outputs/part2/compare/compare.json latent.baseline1_adamw.4.0.UC
-\newcommand{\ValidationLatUCBTwoZero}{0.06}       % outputs/part2/compare/compare.json latent.baseline2.0.0.UC
-\newcommand{\ValidationLatUCBTwoOne}{0.17}        % outputs/part2/compare/compare.json latent.baseline2.1.0.UC
-\newcommand{\ValidationLatUCBTwoTwo}{0.08}        % outputs/part2/compare/compare.json latent.baseline2.2.0.UC
-\newcommand{\ValidationLatUCBTwoFour}{0.60}       % outputs/part2/compare/compare.json latent.baseline2.4.0.UC
-\newcommand{\ValidationLatUCOursZero}{0.02}       % outputs/part2/compare/compare.json latent.part1.0.0.UC
-\newcommand{\ValidationLatUCOursOne}{0.00}        % outputs/part2/compare/compare.json latent.part1.1.0.UC
-\newcommand{\ValidationLatUCOursTwo}{0.04}        % outputs/part2/compare/compare.json latent.part1.2.0.UC
-\newcommand{\ValidationLatUCOursFour}{0.40}       % outputs/part2/compare/compare.json latent.part1.4.0.UC
-\newcommand{\ValidationLatUCOracleZero}{0.02}     % outputs/part2/compare/compare.json latent.oracle.0.0.UC
-\newcommand{\ValidationLatUCOracleOne}{0.00}      % outputs/part2/compare/compare.json latent.oracle.1.0.UC
-\newcommand{\ValidationLatUCOracleTwo}{0.04}      % outputs/part2/compare/compare.json latent.oracle.2.0.UC
-\newcommand{\ValidationLatUCOracleFour}{0.02}     % outputs/part2/compare/compare.json latent.oracle.4.0.UC
-\newcommand{\ValidationLatTestFour}{0.48}         % outputs/part2/latent_sweep/summary.json table part1 gamma 4 UC_lo_gt_Gamma
-\newcommand{\ValidationLatTestLowMax}{0}       % outputs/part2/latent_sweep/summary.json part1 UC_lo_gt_Gamma, max over gamma <= 1
-\newcommand{\ValidationBandCodes}{25}           % outputs/part2/compare/compare.json band_rev19_dp.n (5 positive controls, 9 ambiguous codes, 11 validation controls)
-\newcommand{\ValidationBandMedian}{0.80}          % outputs/part2/compare/compare.json band_rev19_dp.median (latent gamma with the same adjusted |Delta p|)
-\newcommand{\ValidationBandQOne}{0.73}            % outputs/part2/compare/compare.json band_rev19_dp.q1
-\newcommand{\ValidationBandQThree}{0.83}          % outputs/part2/compare/compare.json band_rev19_dp.q3
-\newcommand{\ValidationBandMin}{0.10}             % outputs/part2/compare/compare.json band_rev19_dp.min
-\newcommand{\ValidationBandMax}{1.00}             % outputs/part2/compare/compare.json band_rev19_dp.max
-\newcommand{\ValidationDriverGamma}{2.30}         % outputs/part2/compare/compare.json band_rev19_dp.semi (= driver_delta_p.json semisynthetic_driver.gamma_eq)
-\newcommand{\ValidationDriverDp}{0.51}            % outputs/part2/compare/driver_delta_p.json semisynthetic_driver.dp
-\newcommand{\ValidationBandBaseMin}{0.19}         % outputs/part2/compare/driver_delta_p.csv base_rate_ED (min over the 25 at-risk pools)
-\newcommand{\ValidationBandBaseMax}{0.23}         % outputs/part2/compare/driver_delta_p.csv base_rate_ED (max)
-\newcommand{\ValidationBandAvoid}{24}           % outputs/part2/compare/driver_delta_p.csv direction == 'avoids'
-\newcommand{\ValidationBandRescaledMedian}{1.19}  % gonogo/go_no_go_plan.md rev. 19 sensitivity (|Delta p| rescaled to the latent base rate q; descriptive, no stored per-code values)
-\newcommand{\ValidationBandRescaledMin}{0.10}     % gonogo/go_no_go_plan.md rev. 19 sensitivity (range, lower end)
-\newcommand{\ValidationBandRescaledMax}{1.25}     % gonogo/go_no_go_plan.md rev. 19 sensitivity (range, upper end; = the latent ceiling of a fully avoiding code)
-\newcommand{\ValidationCheckDate}{2026-11-10}           % gonogo/go_no_go_plan.md '3e on b: final result' (10 Nov 13:15; year of rev. 10)
-\newcommand{\ValidationCheckClear}{1}          % outputs/phase05/9_3e_b/gamma.json n_positive_clear
-\newcommand{\ValidationCheckIFortyEightLo}{0.61}  % outputs/phase05/9_3e_b/gamma.json tested.I48.lw.ci95[0]
-\newcommand{\ValidationCheckTopLo}{$-0.010$}          % outputs/phase05/9_3e_b/gamma.json tested.K21.lw.ci95[0] (largest lower bound of the validation controls; J06's is -0.0121, against the plan's 'J06, -0.012')
-\newcommand{\ValidationPermQdfMin}{0.29}          % outputs/phase05/9_3e_b/margin_sensitivity.json permutation_check[].Q_over_df (min)
-\newcommand{\ValidationPermQdfMax}{0.40}          % outputs/phase05/9_3e_b/margin_sensitivity.json permutation_check[].Q_over_df (max)
-\newcommand{\ValidationPermZsdMin}{0.54}          % outputs/phase05/9_3e_b/margin_sensitivity.json permutation_check[].sd_z (min)
-\newcommand{\ValidationPermZsdMax}{0.63}          % outputs/phase05/9_3e_b/margin_sensitivity.json permutation_check[].sd_z (max)
-\newcommand{\ValidationPermReplicates}{3}      % outputs/phase05/9_3e_b/margin_sensitivity.json permutation_check (replicates)
-\newcommand{\ValidationAdoptDate}{2026-11-11}           % gonogo/go_no_go_plan.md headers of rev. 11 (bias-corrected variance, 'recorded before any semi-synthetic data') and rev. 12 (CRT); validation results the same day (validate_rev11 05:30, crt_validation)
-\newcommand{\ValidationMapDate}{2026-12-22}             % gonogo/go_no_go_plan.md rev. 21 header ('recorded before any map result'); the map ran the same day (outputs/codemap/codemap.json); no independent timestamp
-\newcommand{\ValidationCalFactor}{0.33}           % outputs/phase05/9_3e_b/margin_sensitivity.json calibrated_variances.factor (mean permuted Q/df)
-\newcommand{\ValidationCalQdf}{1.16}              % outputs/phase05/9_3e_b/margin_sensitivity.json calibrated_variances.Q_over_df_real_calibrated
-\newcommand{\ValidationCalDL}{0.029}               % outputs/phase05/9_3e_b/margin_sensitivity.json calibrated_variances.estimators.DL.Gamma2 (outcome: usable)
-\newcommand{\ValidationCalPM}{0.058}               % outputs/phase05/9_3e_b/margin_sensitivity.json calibrated_variances.estimators.PM.Gamma2 (outcome: usable)
-\newcommand{\ValidationCalREML}{0.013}             % outputs/phase05/9_3e_b/margin_sensitivity.json calibrated_variances.estimators.REML.Gamma2 (outcome: margin too small)
-\newcommand{\ValidationCalIFortySevenLo}{0.070}    % outputs/phase05/9_3e_b/margin_sensitivity.json positive_calibrated.I47.lower_calibrated
-\newcommand{\ValidationCalIFortyEightLo}{0.73}    % outputs/phase05/9_3e_b/margin_sensitivity.json positive_calibrated.I48.lower_calibrated
-\newcommand{\ValidationCalJZeroSixLo}{0.018}       % gonogo/go_no_go_plan.md rev. 10 margin sensitivity (J06's calibrated lower bound; checked against outputs/phase05/9_3e_b/gamma.json tested.J06.lw and the factor)
-\newcommand{\ValidationMargin}{0.0115}              % outputs/codemap/codemap.json margins.Gamma2 (the map's margin, corrected inference)
-\newcommand{\ValidationMapQuartersMeanT}{0.032}    % outputs/codemap/codemap.json results.<validation control>.primary.T (mean over 11)
-\newcommand{\ValidationMapQuartersAbove}{10}    % outputs/codemap/codemap.json #(primary.T > Gamma2) over the validation controls
-\newcommand{\ValidationMapQuartersLoAbove}{0}  % outputs/codemap/codemap.json #(primary.lo > Gamma2) over the validation controls
-\newcommand{\ValidationMapHalvesMeanT}{0.010}      % outputs/codemap/codemap.json results.<validation control>.pooled.T (mean over 11; halves)
-\newcommand{\ValidationMapHalvesAbove}{4}      % outputs/codemap/codemap.json #(pooled.T > Gamma2) over the validation controls (halves)
-\newcommand{\ValidationMapJZeroSixHalvesLo}{0.0126} % outputs/codemap/codemap.json results.J06.pooled.lo (halves)
-\newcommand{\ValidationMapJZeroSixHalvesQ}{0.088}  % outputs/codemap/codemap.json results.J06.pooled.q (BH within the validation controls)
-\newcommand{\ValidationMapKTwentyOneLo}{0.0044}     % outputs/codemap/codemap.json results.K21.primary.lo (quarters)
-\newcommand{\ValidationMapKTwentyOneQ}{0.022}      % outputs/codemap/codemap.json results.K21.primary.q
-\newcommand{\ValidationProfileBoth}{0.0126}         % outputs/phase05/9_3e_b/gamma.json by_profile.both.Gamma2
-\newcommand{\ValidationProfileBothN}{20}        % outputs/phase05/9_3e_b/gamma.json by_profile.both.N
-\newcommand{\ValidationProfileAdmission}{0.0289}    % outputs/phase05/9_3e_b/gamma.json by_profile.admission.Gamma2
-\newcommand{\ValidationProfileAdmissionN}{162}   % outputs/phase05/9_3e_b/gamma.json by_profile.admission.N
-\newcommand{\ValidationControlsAdmission}{6}   % outputs/phase05/freeze/label_sets.json (SHA-256 c1feffa3) C0.<validation control>.profile == 'admission'
-\newcommand{\ValidationPairedTODO}{\TODO{paired comparison, our test vs.\ each baseline on the same draws}}          % PLACEHOLDER: no output holds a paired comparison (difference in false grounding per draw with a draw-bootstrap CI); it would pair outputs/part2/semisynth/sweep_rows.csv (our estimator) with outputs/part2/baseline{1,2}_adamw/rows_semisynth.csv and outputs/part2/latent_sweep/summary_rows.csv by draw
+\newcommand{\ValidationCovDraws}{20}             % outputs/part2/latent/validate_rev11.json draws
+\newcommand{\ValidationCovCodesNull}{240}         % outputs/part2/latent/validate_rev11.json summary['0 (U codes)'].n (codes without an effect)
+\newcommand{\ValidationCovNull}{0.950}              % outputs/part2/latent/validate_rev11.json summary['0 (U codes)'].coverage (bias-corrected interval)
+\newcommand{\ValidationCovNullPerc}{1.000}          % outputs/part2/latent/validate_rev11.json summary['0 (U codes)'].coverage_percentile
+\newcommand{\ValidationCovCodesEffect}{120}       % outputs/part2/latent/validate_rev11.json summary[<scale> (G codes)].n (each scale)
+\newcommand{\ValidationCovHalf}{0.967}              % outputs/part2/latent/validate_rev11.json summary['0.5× (G codes)'].coverage
+\newcommand{\ValidationCovHalfPerc}{0.992}          % outputs/part2/latent/validate_rev11.json summary['0.5× (G codes)'].coverage_percentile
+\newcommand{\ValidationCovOne}{0.950}               % outputs/part2/latent/validate_rev11.json summary['1.0× (G codes)'].coverage
+\newcommand{\ValidationCovOnePerc}{0.967}           % outputs/part2/latent/validate_rev11.json summary['1.0× (G codes)'].coverage_percentile
+\newcommand{\ValidationCovTwo}{0.942}               % outputs/part2/latent/validate_rev11.json summary['2.0× (G codes)'].coverage
+\newcommand{\ValidationCovTwoPerc}{0.950}           % outputs/part2/latent/validate_rev11.json summary['2.0× (G codes)'].coverage_percentile
+\newcommand{\ValidationCovFour}{0.950}              % outputs/part2/latent/validate_rev11.json summary['4.0× (G codes)'].coverage
+\newcommand{\ValidationCovFourPerc}{0.942}          % outputs/part2/latent/validate_rev11.json summary['4.0× (G codes)'].coverage_percentile
+\newcommand{\ValidationCovEffectMin}{0.942}         % outputs/part2/latent/validate_rev11.json min of summary[<scale> (G codes)].coverage
+\newcommand{\ValidationCovEffectMax}{0.967}         % outputs/part2/latent/validate_rev11.json max of summary[<scale> (G codes)].coverage
+\newcommand{\ValidationCovStop}{0.93}              % outputs/part2/latent/validate_rev11.json verdict (pre-specified stop: coverage at theta = 0 below this; plan rev. 11)
+\newcommand{\ValidationCovQdf}{0.92}               % outputs/part2/latent/validate_rev11.json Q_over_df_permuted_labels.U.Q_over_df (new variance)
+\newcommand{\ValidationCovZsd}{0.96}               % outputs/part2/latent/validate_rev11.json Q_over_df_permuted_labels.U.z_sd
+\newcommand{\ValidationCRTDrawSets}{16}          % outputs/part2/semisynth/crt_validation.json draws
+\newcommand{\ValidationCRTCodes}{96}             % outputs/part2/semisynth/crt_validation.json codes_per_estimator (codes without an effect)
+\newcommand{\ValidationCRTLevel}{0.05}             % outputs/part2/semisynth/crt_validation.md ('rejection at p < 0.05')
+\newcommand{\ValidationCRTRej}{4}               % outputs/part2/semisynth/crt_validation.json summary.part1.crt.rejections
+\newcommand{\ValidationCRTRate}{0.042}              % outputs/part2/semisynth/crt_validation.json summary.part1.crt.rate
+\newcommand{\ValidationCRTLo}{0.011}                % outputs/part2/semisynth/crt_validation.json summary.part1.crt.cp95[0] (Clopper-Pearson)
+\newcommand{\ValidationCRTHi}{0.103}                % outputs/part2/semisynth/crt_validation.json summary.part1.crt.cp95[1]
+\newcommand{\ValidationCRTKS}{0.94}                % outputs/part2/semisynth/crt_validation.json summary.part1.crt_p_uniform_ks (KS test of the CRT p-values against U(0, 1))
+\newcommand{\ValidationCRTRejOracle}{4}         % outputs/part2/semisynth/crt_validation.json summary.oracle.crt.rejections
+\newcommand{\ValidationCRTRateOracle}{0.042}        % outputs/part2/semisynth/crt_validation.json summary.oracle.crt.rate
+\newcommand{\ValidationCRTLoOracle}{0.011}          % outputs/part2/semisynth/crt_validation.json summary.oracle.crt.cp95[0] (Clopper-Pearson)
+\newcommand{\ValidationCRTHiOracle}{0.103}          % outputs/part2/semisynth/crt_validation.json summary.oracle.crt.cp95[1]
+\newcommand{\ValidationCRTKSOracle}{0.66}          % outputs/part2/semisynth/crt_validation.json summary.oracle.crt_p_uniform_ks (KS test of the CRT p-values against U(0, 1))
+\newcommand{\ValidationLatentDims}{39}           % outputs/part2/latent/calibration_b.json dim
+\newcommand{\ValidationLatentPatientShare}{0.49}   % outputs/part2/latent/calibration_b.json patient_share_b
+\newcommand{\ValidationLatentRSq}{0.25}            % outputs/part2/latent/calibration_b.json r2_change_from_state
+\newcommand{\ValidationLatentStable}{0.30}         % outputs/part2/latent/calibration_b.json stable_fraction
+\newcommand{\ValidationLatentQ}{0.30}              % outputs/part2/latent/calibration_b.json q_ed_only_t1 (ED-only next stay on stable pairs)
+\newcommand{\ValidationKappaAdm}{0.9}             % gonogo/part2/latent.py KAPPA_ADM (recording probability at an admission)
+\newcommand{\ValidationKappaEDFactor}{0.13}        % gonogo/part2/latent.py KAPPA_ED = KAPPA_ADM x this factor (ED-only next stay)
+\newcommand{\ValidationRiskAlpha}{0.75}            % gonogo/part2/latent.py ALPHA (risk-profile strength; also semisynth.py weights)
+\newcommand{\ValidationOnsetMin}{129}             % gonogo/part2/latent.py COUNTS (recorded onsets per injected code; min)
+\newcommand{\ValidationOnsetMax}{777}             % gonogo/part2/latent.py COUNTS (max)
+\newcommand{\ValidationVectorCount}{6}          % gonogo/part2/latent.py COUNTS (I47, I48, I49, one-feature, two-feature, diffuse)
+\newcommand{\ValidationGammaGrid}{0, 0.5, 1, 2 and 4}            % gonogo/part2/latent_sweep.py GAMMAS
+\newcommand{\ValidationGammaMax}{4}             % gonogo/part2/latent_sweep.py max(GAMMAS)
+\newcommand{\ValidationLatentDraws}{8}          % outputs/part2/compare/compare.json latent.<method>.<gamma>.draws
+\newcommand{\ValidationCodesPerKind}{6}         % outputs/part2/latent_sweep/summary.md ('6 G + 6 U + 6 UC + 3 GC' per draw and gamma) and outputs/part2/semisynth/sweep.md (6 G + 6 U + 6 UC per gamma_mix)
+\newcommand{\ValidationCodesGC}{3}              % outputs/part2/latent_sweep/summary.md and outputs/part2/semisynth/sweep.md (3 GC)
+\newcommand{\ValidationGammaMixGrid}{0, 0.25, 0.5, 0.75 and 1}         % gonogo/part2/semisynth.py GAMMAS (gamma_mix)
+\newcommand{\ValidationDriverOR}{10}             % gonogo/part2/semisynth.py DRIVER_OR (onset weight at an ED-only next stay against 1 otherwise)
+\newcommand{\ValidationDriverShare}{81}          % gonogo/go_no_go_plan.md rev. 12 result 3 (share of the driver's onsets at an ED-only next stay, %)
+\newcommand{\ValidationDriverPoolShare}{30}      % gonogo/go_no_go_plan.md rev. 12 result 3 (share of the pool, %)
+\newcommand{\ValidationSemiDraws}{8}            % outputs/part2/semisynth/sweep.md (draws)
+\newcommand{\ValidationMarginBoot}{0.0135}           % outputs/phase05/9_3e_b/gamma.json pooled.Gamma2 (percentile-bootstrap margin; = the margin of outputs/part2/semisynth/sweep.md and of the latent sweep)
+\newcommand{\ValidationSemiUCCodes}{48}          % outputs/part2/semisynth/sweep_rows.csv (UC rows per estimator and gamma_mix)
+\newcommand{\ValidationSemiTestUCMax}{1}        % outputs/part2/semisynth/sweep_rows.csv part1 UC: max over gamma_mix of #(lo > Gamma2_boot) (= sweep.md lo_gt_Gamma)
+\newcommand{\ValidationSemiTestUCOne}{0}        % outputs/part2/semisynth/sweep_rows.csv part1 UC at gamma_mix 1: #(lo > Gamma2_boot)
+\newcommand{\ValidationSemiGDetect}{0.83}          % outputs/part2/semisynth/sweep_rows.csv part1 G: share with lo > Gamma2_boot (40/48; = sweep.md 0.833)
+\newcommand{\ValidationSemiGCDetect}{1.00}         % outputs/part2/semisynth/sweep_rows.csv part1 GC at gamma_mix 1: share with lo > Gamma2_boot (24/24)
+\newcommand{\ValidationSemiUCBOne}{0.16}           % outputs/part2/compare/compare.json b.baseline1_adamw.1.0.UC (share above the oracle F1 threshold)
+\newcommand{\ValidationSemiUCBOneZero}{0.13}       % outputs/part2/compare/compare.json b.baseline1_adamw.0.0.UC (share above the oracle F1 threshold)
+\newcommand{\ValidationSemiUCBOneLo}{0.09}         % outputs/part2/compare/compare.json b.baseline1_adamw.1.0.UC_ci[0] (draw bootstrap)
+\newcommand{\ValidationSemiUCBOneHi}{0.22}         % outputs/part2/compare/compare.json b.baseline1_adamw.1.0.UC_ci[1]
+\newcommand{\ValidationBiasBOne}{0.60}             % outputs/part2/compare/compare.json b.baseline1_adamw.1.0.GC_bias (median sqrt(max(T, 0) / psi2_true))
+\newcommand{\ValidationBiasBOneZero}{0.61}         % outputs/part2/compare/compare.json b.baseline1_adamw.0.0.GC_bias
+\newcommand{\ValidationSemiUCBTwo}{0.19}           % outputs/part2/compare/compare.json b.baseline2.1.0.UC (share above the oracle F1 threshold)
+\newcommand{\ValidationSemiUCBTwoZero}{0.09}       % outputs/part2/compare/compare.json b.baseline2.0.0.UC (share above the oracle F1 threshold)
+\newcommand{\ValidationSemiUCBTwoLo}{0.10}         % outputs/part2/compare/compare.json b.baseline2.1.0.UC_ci[0] (draw bootstrap)
+\newcommand{\ValidationSemiUCBTwoHi}{0.29}         % outputs/part2/compare/compare.json b.baseline2.1.0.UC_ci[1]
+\newcommand{\ValidationBiasBTwo}{0.63}             % outputs/part2/compare/compare.json b.baseline2.1.0.GC_bias (median sqrt(max(T, 0) / psi2_true))
+\newcommand{\ValidationBiasBTwoZero}{0.58}         % outputs/part2/compare/compare.json b.baseline2.0.0.GC_bias
+\newcommand{\ValidationSemiUCOurs}{0.04}           % outputs/part2/compare/compare.json b.part1.1.0.UC (share above the oracle F1 threshold)
+\newcommand{\ValidationSemiUCOursZero}{0.02}       % outputs/part2/compare/compare.json b.part1.0.0.UC (share above the oracle F1 threshold)
+\newcommand{\ValidationSemiUCOursLo}{0.00}         % outputs/part2/compare/compare.json b.part1.1.0.UC_ci[0] (draw bootstrap)
+\newcommand{\ValidationSemiUCOursHi}{0.12}         % outputs/part2/compare/compare.json b.part1.1.0.UC_ci[1]
+\newcommand{\ValidationBiasOurs}{0.98}             % outputs/part2/compare/compare.json b.part1.1.0.GC_bias (median sqrt(max(T, 0) / psi2_true))
+\newcommand{\ValidationBiasOursZero}{1.01}         % outputs/part2/compare/compare.json b.part1.0.0.GC_bias
+\newcommand{\ValidationSemiUCOracle}{0.02}         % outputs/part2/compare/compare.json b.oracle.1.0.UC (share above the oracle F1 threshold)
+\newcommand{\ValidationSemiUCOracleZero}{0.02}     % outputs/part2/compare/compare.json b.oracle.0.0.UC (share above the oracle F1 threshold)
+\newcommand{\ValidationSemiUCOracleLo}{0.00}       % outputs/part2/compare/compare.json b.oracle.1.0.UC_ci[0] (draw bootstrap)
+\newcommand{\ValidationSemiUCOracleHi}{0.06}       % outputs/part2/compare/compare.json b.oracle.1.0.UC_ci[1]
+\newcommand{\ValidationBiasOracle}{0.98}           % outputs/part2/compare/compare.json b.oracle.1.0.GC_bias (median sqrt(max(T, 0) / psi2_true))
+\newcommand{\ValidationBiasOracleZero}{1.00}       % outputs/part2/compare/compare.json b.oracle.0.0.GC_bias
+\newcommand{\ValidationSemiAUROCBOne}{0.89}        % outputs/part2/compare/compare.json b.baseline1_adamw.1.0.AUROC
+\newcommand{\ValidationSemiAUROCBTwo}{0.88}        % outputs/part2/compare/compare.json b.baseline2.1.0.AUROC
+\newcommand{\ValidationAppBOneAdamUC}{0.20}        % outputs/part2/compare/compare.json b.baseline1.1.0.UC (baseline 1 with Adam, its pre-declared optimizer; = plan rev. 17 item 3, 0.201)
+\newcommand{\ValidationBaselineLR}{$10^{-3}$}           % gonogo/part2/baseline1.py LR (also baseline 2)
+\newcommand{\ValidationBaselineWD}{$10^{-4}$}           % gonogo/part2/baseline1.py WD (decoupled under AdamW, plan rev. 17)
+\newcommand{\ValidationBaselineBatch}{1,024}        % gonogo/part2/baseline1.py BATCH
+\newcommand{\ValidationBaselineEpochs}{12}       % outputs/part2/baseline1/pilot.json best_epoch (fixed for both baselines)
+\newcommand{\ValidationBaselineSeeds}{3}        % outputs/part2/compare/compare.json latent/b fits = 3 x draws (24 per gamma); baseline2_adamw/summary.md '3 seeds'
+\newcommand{\ValidationProjWidth}{64}            % gonogo/part2/baseline1.py docstring (Proj_omega: Linear(action -> 64), two more layers of 64)
+\newcommand{\ValidationDynWidth}{256}             % gonogo/part2/baseline1.py docstring (Dyn_phi: Linear(state + 64 -> 256), residual block 256)
+\newcommand{\ValidationBootResamples}{10,000}        % gonogo/part2/compare_methods.py boot_ci(n_boot) (draw bootstrap of the per-draw shares)
+\newcommand{\ValidationCollapseRatio}{$10^{-4}$}        % gonogo/part2/compare_methods.py docstring (rev. 17 collapse criterion)
+\newcommand{\ValidationFlipPairs}{4,096}            % gonogo/part2/baseline1.py N_FLIP (pairs of the flip readout)
+\newcommand{\ValidationCenterK}{64}              % gonogo/part2/baseline2.py K_CENTER (actions averaged in the centering term)
+\newcommand{\ValidationDecompNaive}{0.29}          % outputs/part2/semisynth/decompose.json gamma_mix 1, naive (b_t only): UC CRT p < 0.05
+\newcommand{\ValidationDecompZ}{0.10}              % outputs/part2/semisynth/decompose.json gamma_mix 1, z-s: UC CRT p < 0.05
+\newcommand{\ValidationDecompOracleLo}{0.035}       % outputs/part2/semisynth/decompose.json gamma_mix 1, oracle: UC_crt_cp95[0] (Clopper-Pearson, as stored)
+\newcommand{\ValidationDecompOracleHi}{0.227}       % outputs/part2/semisynth/decompose.json gamma_mix 1, oracle: UC_crt_cp95[1]
+\newcommand{\ValidationSweepOracleCRT}{0.06}       % outputs/part2/semisynth/sweep_rows.csv oracle UC at gamma_mix 1: share with p_crt < 0.05 (= sweep.md crt_p_lt_05 0.062; the sweep's own noise draws)
+\newcommand{\ValidationLatUCBOneZero}{0.03}        % outputs/part2/compare/compare.json latent.baseline1_adamw.0.0.UC
+\newcommand{\ValidationLatUCBOneOne}{0.09}         % outputs/part2/compare/compare.json latent.baseline1_adamw.1.0.UC
+\newcommand{\ValidationLatUCBOneTwo}{0.13}         % outputs/part2/compare/compare.json latent.baseline1_adamw.2.0.UC
+\newcommand{\ValidationLatUCBOneFour}{0.76}        % outputs/part2/compare/compare.json latent.baseline1_adamw.4.0.UC
+\newcommand{\ValidationLatUCBTwoZero}{0.06}        % outputs/part2/compare/compare.json latent.baseline2.0.0.UC
+\newcommand{\ValidationLatUCBTwoOne}{0.17}         % outputs/part2/compare/compare.json latent.baseline2.1.0.UC
+\newcommand{\ValidationLatUCBTwoTwo}{0.08}         % outputs/part2/compare/compare.json latent.baseline2.2.0.UC
+\newcommand{\ValidationLatUCBTwoFour}{0.60}        % outputs/part2/compare/compare.json latent.baseline2.4.0.UC
+\newcommand{\ValidationLatUCOursZero}{0.02}        % outputs/part2/compare/compare.json latent.part1.0.0.UC
+\newcommand{\ValidationLatUCOursOne}{0.00}         % outputs/part2/compare/compare.json latent.part1.1.0.UC
+\newcommand{\ValidationLatUCOursTwo}{0.04}         % outputs/part2/compare/compare.json latent.part1.2.0.UC
+\newcommand{\ValidationLatUCOursFour}{0.40}        % outputs/part2/compare/compare.json latent.part1.4.0.UC
+\newcommand{\ValidationLatUCOracleZero}{0.02}      % outputs/part2/compare/compare.json latent.oracle.0.0.UC
+\newcommand{\ValidationLatUCOracleOne}{0.00}       % outputs/part2/compare/compare.json latent.oracle.1.0.UC
+\newcommand{\ValidationLatUCOracleTwo}{0.04}       % outputs/part2/compare/compare.json latent.oracle.2.0.UC
+\newcommand{\ValidationLatUCOracleFour}{0.02}      % outputs/part2/compare/compare.json latent.oracle.4.0.UC
+\newcommand{\ValidationLatTestFour}{0.48}          % outputs/part2/latent_sweep/summary.json table part1 gamma 4 UC_lo_gt_Gamma
+\newcommand{\ValidationLatTestLowMax}{0}        % outputs/part2/latent_sweep/summary.json part1 UC_lo_gt_Gamma, max over gamma <= 1
+\newcommand{\ValidationBandCodes}{25}            % outputs/part2/compare/compare.json band_rev19_dp.n (5 positive controls, 9 ambiguous codes, 11 validation controls)
+\newcommand{\ValidationBandMedian}{0.80}           % outputs/part2/compare/compare.json band_rev19_dp.median (latent gamma with the same adjusted |Delta p|)
+\newcommand{\ValidationBandQOne}{0.73}             % outputs/part2/compare/compare.json band_rev19_dp.q1
+\newcommand{\ValidationBandQThree}{0.83}           % outputs/part2/compare/compare.json band_rev19_dp.q3
+\newcommand{\ValidationBandMin}{0.10}              % outputs/part2/compare/compare.json band_rev19_dp.min
+\newcommand{\ValidationBandMax}{1.00}              % outputs/part2/compare/compare.json band_rev19_dp.max
+\newcommand{\ValidationDriverGamma}{2.30}          % outputs/part2/compare/compare.json band_rev19_dp.semi (= driver_delta_p.json semisynthetic_driver.gamma_eq)
+\newcommand{\ValidationDriverDp}{0.51}             % outputs/part2/compare/driver_delta_p.json semisynthetic_driver.dp
+\newcommand{\ValidationBandBaseMin}{0.19}          % outputs/part2/compare/driver_delta_p.csv base_rate_ED (min over the 25 at-risk pools)
+\newcommand{\ValidationBandBaseMax}{0.23}          % outputs/part2/compare/driver_delta_p.csv base_rate_ED (max)
+\newcommand{\ValidationBandAvoid}{24}            % outputs/part2/compare/driver_delta_p.csv direction == 'avoids'
+\newcommand{\ValidationBandRescaledMedian}{1.19}   % gonogo/go_no_go_plan.md rev. 19 sensitivity (|Delta p| rescaled to the latent base rate q; descriptive, no stored per-code values)
+\newcommand{\ValidationBandRescaledMin}{0.10}      % gonogo/go_no_go_plan.md rev. 19 sensitivity (range, lower end)
+\newcommand{\ValidationBandRescaledMax}{1.25}      % gonogo/go_no_go_plan.md rev. 19 sensitivity (range, upper end; = the latent ceiling of a fully avoiding code)
+\newcommand{\ValidationCheckDate}{2026-11-10}            % gonogo/go_no_go_plan.md '3e on b: final result' (10 Nov 13:15; year of rev. 10)
+\newcommand{\ValidationCheckClear}{1}           % outputs/phase05/9_3e_b/gamma.json n_positive_clear
+\newcommand{\ValidationCheckIFortyEightLo}{0.61}   % outputs/phase05/9_3e_b/gamma.json tested.I48.lw.ci95[0]
+\newcommand{\ValidationCheckTopLo}{$-0.010$}           % outputs/phase05/9_3e_b/gamma.json tested.K21.lw.ci95[0] (largest lower bound of the validation controls; J06's is -0.0121, against the plan's 'J06, -0.012')
+\newcommand{\ValidationPermQdfMin}{0.29}           % outputs/phase05/9_3e_b/margin_sensitivity.json permutation_check[].Q_over_df (min)
+\newcommand{\ValidationPermQdfMax}{0.40}           % outputs/phase05/9_3e_b/margin_sensitivity.json permutation_check[].Q_over_df (max)
+\newcommand{\ValidationPermZsdMin}{0.54}           % outputs/phase05/9_3e_b/margin_sensitivity.json permutation_check[].sd_z (min)
+\newcommand{\ValidationPermZsdMax}{0.63}           % outputs/phase05/9_3e_b/margin_sensitivity.json permutation_check[].sd_z (max)
+\newcommand{\ValidationPermReplicates}{3}       % outputs/phase05/9_3e_b/margin_sensitivity.json permutation_check (replicates)
+\newcommand{\ValidationAdoptDate}{2026-11-11}            % gonogo/go_no_go_plan.md headers of rev. 11 (bias-corrected variance, 'recorded before any semi-synthetic data') and rev. 12 (CRT); validation results the same day (validate_rev11 05:30, crt_validation)
+\newcommand{\ValidationMapDate}{2026-12-22}              % gonogo/go_no_go_plan.md rev. 21 header ('recorded before any map result'); the map ran the same day (outputs/codemap/codemap.json); no independent timestamp
+\newcommand{\ValidationCalFactor}{0.33}            % outputs/phase05/9_3e_b/margin_sensitivity.json calibrated_variances.factor (mean permuted Q/df)
+\newcommand{\ValidationCalQdf}{1.16}               % outputs/phase05/9_3e_b/margin_sensitivity.json calibrated_variances.Q_over_df_real_calibrated
+\newcommand{\ValidationCalDL}{0.029}                % outputs/phase05/9_3e_b/margin_sensitivity.json calibrated_variances.estimators.DL.Gamma2 (outcome: usable)
+\newcommand{\ValidationCalPM}{0.058}                % outputs/phase05/9_3e_b/margin_sensitivity.json calibrated_variances.estimators.PM.Gamma2 (outcome: usable)
+\newcommand{\ValidationCalREML}{0.013}              % outputs/phase05/9_3e_b/margin_sensitivity.json calibrated_variances.estimators.REML.Gamma2 (outcome: margin too small)
+\newcommand{\ValidationCalIFortySevenLo}{0.070}     % outputs/phase05/9_3e_b/margin_sensitivity.json positive_calibrated.I47.lower_calibrated
+\newcommand{\ValidationCalIFortyEightLo}{0.73}     % outputs/phase05/9_3e_b/margin_sensitivity.json positive_calibrated.I48.lower_calibrated
+\newcommand{\ValidationCalJZeroSixLo}{0.018}        % gonogo/go_no_go_plan.md rev. 10 margin sensitivity (J06's calibrated lower bound; checked against outputs/phase05/9_3e_b/gamma.json tested.J06.lw and the factor)
+\newcommand{\ValidationMargin}{0.0115}               % outputs/codemap/codemap.json margins.Gamma2 (the map's margin, corrected inference)
+\newcommand{\ValidationMapQuartersMeanT}{0.032}     % outputs/codemap/codemap.json results.<validation control>.primary.T (mean over 11)
+\newcommand{\ValidationMapQuartersAbove}{10}     % outputs/codemap/codemap.json #(primary.T > Gamma2) over the validation controls
+\newcommand{\ValidationMapQuartersLoAbove}{0}   % outputs/codemap/codemap.json #(primary.lo > Gamma2) over the validation controls
+\newcommand{\ValidationMapHalvesMeanT}{0.010}       % outputs/codemap/codemap.json results.<validation control>.pooled.T (mean over 11; halves)
+\newcommand{\ValidationMapHalvesAbove}{4}       % outputs/codemap/codemap.json #(pooled.T > Gamma2) over the validation controls (halves)
+\newcommand{\ValidationMapJZeroSixHalvesLo}{0.0126}  % outputs/codemap/codemap.json results.J06.pooled.lo (halves)
+\newcommand{\ValidationMapJZeroSixHalvesQ}{0.088}   % outputs/codemap/codemap.json results.J06.pooled.q (BH within the validation controls)
+\newcommand{\ValidationMapKTwentyOneLo}{0.0044}      % outputs/codemap/codemap.json results.K21.primary.lo (quarters)
+\newcommand{\ValidationMapKTwentyOneQ}{0.022}       % outputs/codemap/codemap.json results.K21.primary.q
+\newcommand{\ValidationProfileBoth}{0.0126}          % outputs/phase05/9_3e_b/gamma.json by_profile.both.Gamma2
+\newcommand{\ValidationProfileBothN}{20}         % outputs/phase05/9_3e_b/gamma.json by_profile.both.N
+\newcommand{\ValidationProfileAdmission}{0.0289}     % outputs/phase05/9_3e_b/gamma.json by_profile.admission.Gamma2
+\newcommand{\ValidationProfileAdmissionN}{162}    % outputs/phase05/9_3e_b/gamma.json by_profile.admission.N
+\newcommand{\ValidationControlsAdmission}{6}    % outputs/phase05/freeze/label_sets.json (SHA-256 c1feffa3) C0.<validation control>.profile == 'admission'
+\newcommand{\ValidationPairUCBOneZero}{$+0.11$}       % outputs/part2/paired/paired.json paired.baseline1_adamw.0.0.UC.diff_mean (baseline minus ours, mean over draws; baselines averaged over seeds first)
+\newcommand{\ValidationPairUCBOneZeroLo}{0.04}     % outputs/part2/paired/paired.json paired.baseline1_adamw.0.0.UC.ci95[0] (draw bootstrap, 10,000 resamples)
+\newcommand{\ValidationPairUCBOneZeroHi}{0.19}     % outputs/part2/paired/paired.json paired.baseline1_adamw.0.0.UC.ci95[1]
+\newcommand{\ValidationPairUCBOneZeroDraws}{6/0/2}  % outputs/part2/paired/paired.json paired.baseline1_adamw.0.0.UC.draws_baseline_more/fewer/equal (of 8 draws)
+\newcommand{\ValidationPairEffBOneZero}{$-0.09$}      % outputs/part2/paired/paired.json paired.baseline1_adamw.0.0.effect.diff_mean (baseline minus ours, mean over draws; baselines averaged over seeds first)
+\newcommand{\ValidationPairEffBOneZeroLo}{$-0.14$}    % outputs/part2/paired/paired.json paired.baseline1_adamw.0.0.effect.ci95[0] (draw bootstrap, 10,000 resamples)
+\newcommand{\ValidationPairEffBOneZeroHi}{$-0.05$}    % outputs/part2/paired/paired.json paired.baseline1_adamw.0.0.effect.ci95[1]
+\newcommand{\ValidationPairEffBOneZeroDraws}{0/7/1} % outputs/part2/paired/paired.json paired.baseline1_adamw.0.0.effect.draws_baseline_more/fewer/equal (of 8 draws)
+\newcommand{\ValidationPairUCBOneOne}{$+0.12$}        % outputs/part2/paired/paired.json paired.baseline1_adamw.1.0.UC.diff_mean (baseline minus ours, mean over draws; baselines averaged over seeds first)
+\newcommand{\ValidationPairUCBOneOneLo}{0.03}      % outputs/part2/paired/paired.json paired.baseline1_adamw.1.0.UC.ci95[0] (draw bootstrap, 10,000 resamples)
+\newcommand{\ValidationPairUCBOneOneHi}{0.20}      % outputs/part2/paired/paired.json paired.baseline1_adamw.1.0.UC.ci95[1]
+\newcommand{\ValidationPairUCBOneOneDraws}{6/1/1}   % outputs/part2/paired/paired.json paired.baseline1_adamw.1.0.UC.draws_baseline_more/fewer/equal (of 8 draws)
+\newcommand{\ValidationPairEffBOneOne}{$-0.08$}       % outputs/part2/paired/paired.json paired.baseline1_adamw.1.0.effect.diff_mean (baseline minus ours, mean over draws; baselines averaged over seeds first)
+\newcommand{\ValidationPairEffBOneOneLo}{$-0.11$}     % outputs/part2/paired/paired.json paired.baseline1_adamw.1.0.effect.ci95[0] (draw bootstrap, 10,000 resamples)
+\newcommand{\ValidationPairEffBOneOneHi}{$-0.06$}     % outputs/part2/paired/paired.json paired.baseline1_adamw.1.0.effect.ci95[1]
+\newcommand{\ValidationPairEffBOneOneDraws}{0/8/0}  % outputs/part2/paired/paired.json paired.baseline1_adamw.1.0.effect.draws_baseline_more/fewer/equal (of 8 draws)
+\newcommand{\ValidationPairUCBTwoZero}{$+0.07$}       % outputs/part2/paired/paired.json paired.baseline2_adamw.0.0.UC.diff_mean (baseline minus ours, mean over draws; baselines averaged over seeds first)
+\newcommand{\ValidationPairUCBTwoZeroLo}{0.01}     % outputs/part2/paired/paired.json paired.baseline2_adamw.0.0.UC.ci95[0] (draw bootstrap, 10,000 resamples)
+\newcommand{\ValidationPairUCBTwoZeroHi}{0.14}     % outputs/part2/paired/paired.json paired.baseline2_adamw.0.0.UC.ci95[1]
+\newcommand{\ValidationPairUCBTwoZeroDraws}{4/0/4}  % outputs/part2/paired/paired.json paired.baseline2_adamw.0.0.UC.draws_baseline_more/fewer/equal (of 8 draws)
+\newcommand{\ValidationPairEffBTwoZero}{$-0.11$}      % outputs/part2/paired/paired.json paired.baseline2_adamw.0.0.effect.diff_mean (baseline minus ours, mean over draws; baselines averaged over seeds first)
+\newcommand{\ValidationPairEffBTwoZeroLo}{$-0.18$}    % outputs/part2/paired/paired.json paired.baseline2_adamw.0.0.effect.ci95[0] (draw bootstrap, 10,000 resamples)
+\newcommand{\ValidationPairEffBTwoZeroHi}{$-0.05$}    % outputs/part2/paired/paired.json paired.baseline2_adamw.0.0.effect.ci95[1]
+\newcommand{\ValidationPairEffBTwoZeroDraws}{1/6/1} % outputs/part2/paired/paired.json paired.baseline2_adamw.0.0.effect.draws_baseline_more/fewer/equal (of 8 draws)
+\newcommand{\ValidationPairUCBTwoOne}{$+0.15$}        % outputs/part2/paired/paired.json paired.baseline2_adamw.1.0.UC.diff_mean (baseline minus ours, mean over draws; baselines averaged over seeds first)
+\newcommand{\ValidationPairUCBTwoOneLo}{0.02}      % outputs/part2/paired/paired.json paired.baseline2_adamw.1.0.UC.ci95[0] (draw bootstrap, 10,000 resamples)
+\newcommand{\ValidationPairUCBTwoOneHi}{0.28}      % outputs/part2/paired/paired.json paired.baseline2_adamw.1.0.UC.ci95[1]
+\newcommand{\ValidationPairUCBTwoOneDraws}{6/1/1}   % outputs/part2/paired/paired.json paired.baseline2_adamw.1.0.UC.draws_baseline_more/fewer/equal (of 8 draws)
+\newcommand{\ValidationPairEffBTwoOne}{$-0.12$}       % outputs/part2/paired/paired.json paired.baseline2_adamw.1.0.effect.diff_mean (baseline minus ours, mean over draws; baselines averaged over seeds first)
+\newcommand{\ValidationPairEffBTwoOneLo}{$-0.18$}     % outputs/part2/paired/paired.json paired.baseline2_adamw.1.0.effect.ci95[0] (draw bootstrap, 10,000 resamples)
+\newcommand{\ValidationPairEffBTwoOneHi}{$-0.06$}     % outputs/part2/paired/paired.json paired.baseline2_adamw.1.0.effect.ci95[1]
+\newcommand{\ValidationPairEffBTwoOneDraws}{0/7/1}  % outputs/part2/paired/paired.json paired.baseline2_adamw.1.0.effect.draws_baseline_more/fewer/equal (of 8 draws)
