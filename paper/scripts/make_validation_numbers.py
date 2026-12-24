@@ -202,7 +202,8 @@ ss_md = (P2 / "semisynth" / "sweep.md").read_text()
 ss_py = (REPO / "gonogo/part2/semisynth.py").read_text()
 (gm_grid,) = grab(ss_py, r"\nGAMMAS = \(([^)]*)\)", "gonogo/part2/semisynth.py")
 gmix = [float(x) for x in gm_grid.split(",")]
-add("ValidationGammaMixGrid", fmt(gmix), "gonogo/part2/semisynth.py GAMMAS (gamma_mix)")
+add("ValidationGammaMixGrid", ", ".join(f"{x:g}" for x in gmix),   # a set in Appendix D.3: commas only (task 16)
+    "gonogo/part2/semisynth.py GAMMAS (gamma_mix)")
 (dor,) = grab(ss_py, r"\nDRIVER_OR = ([\d.]+)", "gonogo/part2/semisynth.py")
 add("ValidationDriverOR", f"{float(dor):g}", "gonogo/part2/semisynth.py DRIVER_OR (onset weight at an ED-only next "
     "stay against 1 otherwise)")

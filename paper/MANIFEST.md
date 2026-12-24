@@ -8,27 +8,27 @@ Roles: **agent-written** (written and maintained by the agent); **generated** (w
 
 | Path | Role | SHA-256 at last write | Date |
 |---|---|---|---|
-| `sigconf.tex` | user-owned main file, from the template; the agent changes only `\input` lines and the preamble `\input` of number files | `6a5007536e6c1e65f9748bd93a66d127b279aba11ad92dda52fc2db34f5f64f9` | 2026-12-24 |
-| `refs.bib` | agent-written, then owned by the authors: replaced by hand on 2026-12-22 and verified against Google Scholar; on 2026-12-24 the authors verified every entry (twice: after tasks 12 and 13), replaced `mckeen2024ecgfm` with the published entry and removed the agent's header comments, the task-13 VERIFY header included; the agent appends new entries only in dated blocks marked VERIFY (last: task 13, `assran2025vjepa2`, `schuemie2014interpreting`, `agniel2018biases`, `attia2019screening`) | `f9f8bc9440680a09c8730d0c511990fb92d70e7734b3465062487af30c7e0222` | 2026-12-24 (re-registered) |
-| `sections/01_intro.tex` | agent-written (Introduction draft, with Figure 1) | `22f4878215cafbe936178a81442c50ad47bf88af1152e9332999597e820b4654` | 2026-12-24 |
-| `sections/02_data.tex` | agent-written | `a80448b7c861bb3715f06219fade7707697aba7919e911f0dce369783326908b` | 2026-12-24 |
+| `sigconf.tex` | user-owned main file, from the template; the agent changes only `\input` lines and the preamble `\input` of number files | `310a2c313c34dc2743398e5ab6410d1fd39d3f4c0b4684358c71c11d730abe45` | 2026-12-24 |
+| `refs.bib` | agent-written, then owned by the authors: replaced by hand on 2026-12-22 and verified against Google Scholar; on 2026-12-24 the authors verified every entry (twice: after tasks 12 and 13), replaced `mckeen2024ecgfm` with the published entry and removed the agent's header comments, the task-13 VERIFY header included; the agent appends new entries only in dated blocks marked VERIFY (last: task 13, `assran2025vjepa2`, `schuemie2014interpreting`, `agniel2018biases`, `attia2019screening`); task 16 made formatting changes the authors asked for (protected capitals, journal title case) and added a VERIFY comment before `tchetgen2020proximal` | `44c24abadacbc940129ec61300354244a730df178533dc04b3eb4dfe45883b13` | 2026-12-24 |
+| `sections/01_intro.tex` | agent-written (Introduction draft, with Figure 1) | `7ec2379907935b00a6369ff56dac6d629ff9b90d5c17254572f412960132b4fc` | 2026-12-24 |
+| `sections/02_data.tex` | agent-written | `a0f09aaf266e0192f18530b08a27b42986fa1039bc9b4554485cc25fa877a216` | 2026-12-24 |
 | `sections/03_problem.tex` | agent-written (Problem Setting draft) | `3cdd899487b7e6c6422cbfc24efafdadd50e234a6ef0eb45a0fafdc98d8b05c9` | 2026-12-24 |
 | `sections/04_method.tex` | agent-written (Method draft; revised 2026-12-22 to the per-code map and in the revision pass; opening trimmed and Table 1 moved to Appendix D in task 15) | `591eed8a8b41d01585e6b81e3f803485fea16a1383424c8fa359f5cc9c5906ad` | 2026-12-24 |
-| `sections/05_validation.tex` | agent-written (Validation draft) | `325c0475a111b3daa3ce683bef99deb3487af672ac0555e94cb9b4b1269eb19e` | 2026-12-24 |
-| `sections/06_findings.tex` | agent-written (Findings draft) | `33c448deffed8e9fbc85c110c5d471a078202f9410c9d18a48644f7cd16e72a7` | 2026-12-24 |
-| `sections/07_discussion.tex` | agent-written (Discussion draft) | `aba3076e08086a5014c88fe2d57fd1b9103391c49d5023cba7288d2264c684c0` | 2026-12-24 |
-| `sections/08_limitations_ethics.tex` | agent-written (unnumbered Limitations and Ethical Considerations, required by the KDD 2027 AI for Sciences call) | `d8378c8d3947f3acf9cf07e5b1405e072c908b7daec68c30ca1aae0b239fdd21` | 2026-12-24 |
+| `sections/05_validation.tex` | agent-written (Validation draft) | `156ac79a74c4f0dbb7bc6144972e9aedb8744aac663fe6ac32445818883d4006` | 2026-12-24 |
+| `sections/06_findings.tex` | agent-written (Findings draft) | `809a9a0c414e69b660963b544287321da7016fb038c8de91b94f51a2a76d34f1` | 2026-12-24 |
+| `sections/07_discussion.tex` | agent-written (Discussion draft) | `f4da0d02b10bfde3295c2b455dbd719263a59de3a2098640dd92c11315b72c6c` | 2026-12-24 |
+| `sections/08_limitations_ethics.tex` | agent-written (unnumbered Limitations and Ethical Considerations, required by the KDD 2027 AI for Sciences call) | `5d5eac8346647608df0e748fbb36794cbf9d9c9f50bfc5345b86228f60996011` | 2026-12-24 |
 | `appendix/anchors.tex` | agent-written (adapted from `gonogo/method_appendix_anchors.tex`; set names aligned 2026-12-22) | `28e43331a46d68bf52d12b60ab370ea3746ce9abbf00d1b156139c8d0bef915c` | 2026-12-23 |
 | `appendix/data_details.tex` | agent-written (Appendix A; since task 15 also the label-provenance paragraph moved from Section 2) | `edcf4731606f405ac9d514f0bdc155c200e4ea9c5c2bb63c0d221426135fa476` | 2026-12-24 |
-| `appendix/encoder.tex` | agent-written (Appendix C draft: h, the choice of representation, the single-recording encoders) | `5dd7f396f9d88c243c0c043b125fa3dbecab6ff59ea2c3efdf7517859ebfe958` | 2026-12-24 |
-| `appendix/validation_details.tex` | agent-written (pseudo-code of the grounding test and the rotation; latent environment, semi-synthetic test, baselines and metrics of Section 5; since task 15 also the roles table, the band construction of Figure 3 and the oracle-excess explanation of Section 5.3) | `65445aae48ec74723f5a6e68f3fc2ccf729948e9dcc5b9c19b980023558ecc65` | 2026-12-24 |
+| `appendix/encoder.tex` | agent-written (Appendix C draft: h, the choice of representation, the single-recording encoders; since task 16 also the distance ratios with intervals, from Section 6.4) | `1c82391687e91ef962d9d286e251b7260840d9937763c550f20c1efd59ce9761` | 2026-12-24 |
+| `appendix/validation_details.tex` | agent-written (pseudo-code of the grounding test and the rotation; latent environment, semi-synthetic test, baselines and metrics of Section 5; since task 15 also the roles table, the band construction of Figure 3 and the oracle-excess explanation of Section 5.3; since task 16 also the end of Section 5.3's latent-environment paragraph) | `2cef6c6bea301693d313fb65c00ab5f98767e504b01fd23ce3d80a80fce6767c` | 2026-12-24 |
 | `appendix/proofs.tex` | agent-written (Appendix E: proofs of Propositions 4.1-4.4) | `80aeebfb9e25f0d01216a388a9a5c081123c43bcdf40eaeef2ef6cb25ec6a980` | 2026-12-24 |
 | `numbers/data_numbers.tex` | generated by `scripts/make_data_numbers.py` | `aaf88865caffac0818ed7579a551446956c65dad5da771a62f865056a1a39073` | 2026-12-24 |
 | `tables/data_recording_route.tex` | generated by `scripts/make_data_numbers.py` | `fff3a78ccfa7910103ce7e2a3794e1a38044fbce5368cd7508df71ae7eb0e664` | 2026-12-22 |
 | `numbers/method_numbers.tex` | generated by `scripts/make_method_numbers.py` | `7d27b9a3fc2743b9047fe92829937d7cdcc830fa63147d4267cd8ea9ce35e1bc` | 2026-12-22 |
 | `tables/method_roles.tex` | generated by `scripts/make_method_numbers.py` (the roles table `tab:method-roles`, Table 1 before task 15; input from Appendix D since then) | `fc453b69708a3e78d929654aa126cc22e2cfa1d3bc7bc9b5cdc95333ca01f76d` | 2026-12-23 |
 | `figures/fig_data_routes.pdf` | generated by `scripts/make_fig_routes.py` | `984019b9de221ba8fbf222a77e462158d11e7240ae33ab2c44a56811963cdef3` | 2026-12-03 |
-| `numbers/validation_numbers.tex` | generated by `scripts/make_validation_numbers.py` | `92a1667404d907a10312c223dd87dfa42dff9d8765f1146564ab1408ac762571` | 2026-12-24 |
+| `numbers/validation_numbers.tex` | generated by `scripts/make_validation_numbers.py` | `07c042db6cf99e6cd5eaf65a8a8aa929c14ad99d427328f9001d08cf43d0a589` | 2026-12-24 |
 | `tables/validation_calibration.tex` | generated by `scripts/make_validation_numbers.py` | `cd0a50153923300d1a4f571aad6be5ae98429a2d93f5767cbcf54de30e6f5990` | 2026-12-24 |
 | `tables/validation_paired.tex` | generated by `scripts/make_validation_numbers.py` | `539d081615ee1f266c9bdd551f1d546cd7a08ea060260e535ce9c29d424bef8d` | 2026-12-24 |
 | `numbers/findings_numbers.tex` | generated by `scripts/make_findings_numbers.py` | `bdfdb61dc7e777744330c835b43100272dac25c3ddaaf3efbce21aeaf027ea7d` | 2026-12-24 |
@@ -39,14 +39,14 @@ Roles: **agent-written** (written and maintained by the agent); **generated** (w
 | `scripts/make_data_numbers.py` | agent-written | `801d1f08b18f91f5b93a5ea3f0816e6312951c9f829e589eb1c719eaf5c792a2` | 2026-12-24 |
 | `scripts/make_fig_routes.py` | agent-written | `2d12f676055dcac3cdf9abaca6ca28b0c8b47177f89967398a44875309048cae` | 2026-12-03 |
 | `scripts/make_method_numbers.py` | agent-written | `56eaf7b233cdf2e42847e03ffd06b00c5f20416d54eb724541f26e6be541efba` | 2026-12-23 |
-| `scripts/make_validation_numbers.py` | agent-written | `bfee79cea1b415d7b934e57d4fa16e40a84bb7e41b42f812e2a46caa425d5ad5` | 2026-12-24 |
+| `scripts/make_validation_numbers.py` | agent-written | `412493e3b9d9bff94442c2c3f2b3441f59118aeffd4368125629232aae236957` | 2026-12-24 |
 | `scripts/make_fig_sweep.py` | agent-written | `9ce517f7b23a0161f3d65550501531226fe95e9809aa90fc25ff4e3973cce08c` | 2026-12-24 |
 | `scripts/make_findings_numbers.py` | agent-written | `93ada8956752f8584aea7672e9f095edcff77f786e6a82af5800f059058ab691` | 2026-12-24 |
 | `scripts/make_fig_dag.py` | agent-written | `ab653647c71c9bb9ec65c23a3df32b8385e777759b09a7ef98a518c2e8bbbfc6` | 2026-12-24 |
 | `scripts/make_encoder_numbers.py` | agent-written | `242041a9b0ab834741a93f4ebc6dd5f27696150cee39e1089c59602c05443a82` | 2026-12-24 |
-| `CHANGES.md` | agent-written (append-only log) | `c4a3776485600c46a135966e333b2d44d6ee73c89a982fca268f415c17474096` | 2026-12-24 |
-| `lesaude_dynamics.pdf` | user-owned (the authors' Overleaf build, copied in; never written by the agent) | `000f2b054f6e67fd910931ff97b460744b6b78399c23e1f7488d84502ce02a6b` | 2026-12-24 (re-registered) |
-| `raw.log` | user-owned (the Overleaf compile log of `lesaude_dynamics.pdf`, copied in; never written by the agent) | `72a48ac2eb77d5e4a73c6ec9ab14b0b38c89f0a3312537e92b990a0bbd62011f` | 2026-12-24 (re-registered) |
+| `CHANGES.md` | agent-written (append-only log) | `abdbd70fa43d41d82f3e7baf9b7ab9f6cb9907f19b4a5e14ad65eb09a086f1b5` | 2026-12-24 |
+| `lesaude_dynamics.pdf` | user-owned (the authors' Overleaf build, copied in; never written by the agent) | `b5733f0f81ba7b4da80149c1ac2ba7cb5dfc1c186b206368486a2aa51dbf2e73` | 2026-12-24 (re-registered) |
+| `raw.log` | user-owned (the Overleaf compile log of `lesaude_dynamics.pdf`, copied in; never written by the agent) | `d1d871695e625eb606c68d2db6673b73503dd9632bddb5671e250cede5506ec9` | 2026-12-24 (re-registered) |
 | `MANIFEST.md` | agent-written (this file; it cannot record its own hash) | n/a | 2026-12-24 |
 
 ## Template files

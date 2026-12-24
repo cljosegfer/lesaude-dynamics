@@ -373,3 +373,35 @@ Conflicts: none. Every agent-written file matched its registered hash. `lesaude_
 
 **Outside paper/ (non-paper change)**
 - none
+
+## 2026-12-24, task 16: final pass before the advisor and clinician read (wording, clinical reading, reproducibility, refs.bib), offset by cuts
+
+Conflicts: none. Every agent-written file matched its registered hash. `lesaude_dynamics.pdf` and `raw.log` (Overleaf build of 18:02) are new user builds; they were read (pymupdf, text and line positions) to measure each changed paragraph's last line and only re-registered. No tex was compiled; no result was added.
+
+**Created**
+- none
+
+**Modified**
+- `sigconf.tex` (user-owned; changed as the task asked): abstract without the undefined "grounded" (I48 "change the ECG beyond residual confounding under every margin", E87 "beyond it but below clinical thresholds on heart rate and a QRS-width proxy", "an effect beyond them is excluded for 16"), "among the most common labels attached", "is rarely tested code by code"; 180 words counting macros (was 178), same rendered length; source comment updated.
+- `sections/01_intro.tex`: "among the most common labels attached"; "is rarely tested code by code" (the abstract's softened wording, used here too for consistency); "two encounters" to "encounters"; "the available actions" to "the actions"; the I50 sentence defines "emergency-department-only (ED-only) stays"; the contributions add that one of the 16 codes, I45, a conduction disorder, changes measured QRS duration, a limit of the QRS-width proxy (Section 6.3); "that comes with onsets" to "at onsets". 592 words (599 counting macros), was 579.
+- `sections/02_data.tex`: one closing sentence, "The code, the frozen code sets and the aggregate outputs will be released at \TODO{repository URL}.", with an AUTHORS comment. 947 words, was 931.
+- `sections/05_validation.tex`: cut 2: the last two sentences of the latent-environment paragraph of Section 5.3 (worst case; band matching and rates at gamma <= 1; the driver stronger than any real code) moved to Appendix D.3; the paragraph keeps "above the real codes' band" in the line the cut freed. Old text kept in a comment. 1106 words, was 1179.
+- `sections/06_findings.tex`: Section 6.1 gains one sentence, marked as our untested clinical reading, on why positive controls are hard to detect between encounters (I47 and I49 often absent from the next encounter's resting 10-second ECG; I44 acts partly through PR, which b lacks and m median-fills without a P wave), with a CLINICIAN mark and a source comment citing only facts in Section 2 and Appendix C; cut 1: Section 6.4's distance-ratio sentence reduced to its first clause with a pointer to Table tab:app-encoder in Appendix C (old text in a comment). 735 words, was 717.
+- `sections/07_discussion.tex`: paragraph 2's example without I48 (its heart-rate rise is the arrhythmia itself); paragraph 3 shortened ("A better encoder raises sensitivity; it cannot remove what travels with a code." and ", not the representation" removed) and given the implication for AI-ECG datasets (labels written at discharge carry the encounter's provenance, so models trained or evaluated on them can learn the setting along with the heart). CLINICIAN and source comments updated. 202 words, was 196.
+- `sections/08_limitations_ethics.tex`: clause "nor did we examine whether effects or provenance differ by sex, age or race"; to stay at 350 words, "and no individual-level data" (implied by "only aggregates") and "code" in "recorded code onsets" removed. 350 words (359 counting macros), was 341.
+- `appendix/encoder.tex`: the distance ratios with their intervals (moved from Section 6.4) appended to the single-recording paragraph; the table caption defines the ratio itself instead of pointing to Section 6.4. 432 words, was 413.
+- `appendix/validation_details.tex`: the D.3 band paragraph ends with the passage moved from Section 5.3 (the driver stronger than any real code; the rates at the grid points up to gamma = 1; the latent environment as a worst case for our estimator), with a source comment.
+- `scripts/make_validation_numbers.py`: `\ValidationGammaMixGrid` is written as a comma-separated list, since Appendix D.3 uses it as a set ({0, 0.25, 0.5, 0.75, 1}; was "0.75 and 1").
+- `refs.bib` (author-verified; formatting only, as the task asked): `{V-JEPA}` and `{ECG-FM}` protected in titles, `{BMJ}`; journals title-cased (JAMA Cardiology, JAMIA Open, Nature Medicine, Statistics in Medicine, Journal of Research of the National Bureau of Standards); a VERIFY comment before `tchetgen2020proximal` (a journal version may exist: Statistical Science, 2024, "An Introduction to Proximal Causal Inference"); no entry changed otherwise.
+- `MANIFEST.md`: hashes of the files above; roles of `refs.bib`, `appendix/encoder.tex` and `appendix/validation_details.tex` updated; `lesaude_dynamics.pdf` and `raw.log` re-registered.
+
+**Page fit (estimate from the 18:02 build, no compile)**: additions, in lines: Section 1 contributions +1, Section 2 +2, Section 6.1 +4, Discussion paragraph 3 +1, Limitations +1; Discussion paragraph 2 (I48 removed) -1; the abstract and Section 1's other paragraphs keep their line counts. Cuts in the authors' order: cut 1 (Section 6.4) -3, cut 2 (Section 5.3) -7; cut 3 (the Discussion's paragraph on richer representations) was not needed beyond the shortening of item 5. Net about -2 lines: the Limitations section should end near y = 6.5 in on page 8, right column (6.85 in in the 18:02 build). Replacing the repository TODO with a URL will likely add a line to Section 2.
+
+**Deleted**
+- none
+
+**Regenerated**
+- `numbers/validation_numbers.tex` (by `scripts/make_validation_numbers.py`; only `\ValidationGammaMixGrid` changed); `tables/validation_calibration.tex` and `tables/validation_paired.tex` rewritten by the same run, byte-identical.
+
+**Outside paper/ (non-paper change)**
+- none
