@@ -6,11 +6,8 @@
 % Numbers are \Method* macros (numbers/method_numbers.tex). Notation as in
 % sections/04_method.tex: Delta the standardized change, x the conditioning set,
 % a = a_c, pi = pi_c(x), m = m(x), M symmetric positive definite.
-% NOTE (for the authors): the proof of 4.1 shows that, besides the product rate
-% stated in Proposition 4.1, the remainder has a term theta* E[(pi-hat - pi)^2],
-% which is o(n^{-1/2}) if ||pi-hat - pi|| = o_p(n^{-1/4}) (as in [5], Assumption
-% 4.1(e) for the partialling-out score) and vanishes when theta* = 0. Section 4's
-% statement may need that clause; sections/04_method.tex was not edited.
+% The remainder of 4.1 has a term theta* E[(pi-hat - pi)^2], which needs ||pi-hat - pi|| = o_p(n^{-1/4}) unless
+% theta* = 0; Proposition 4.1 states that condition since task 15.
 % =============================================================================
 
 \section{Proofs}

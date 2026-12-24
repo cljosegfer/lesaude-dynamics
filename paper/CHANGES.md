@@ -342,3 +342,34 @@ Conflicts: `refs.bib` differed from its registered hash again: the authors verif
 
 **Outside paper/ (non-paper change)**
 - none
+
+## 2026-12-24, task 15: abstract and Section 1 reframed for the AI for Sciences track; Section 4 opening trimmed; main text cut to 8 pages
+
+Conflicts: none. Every agent-written file matched its registered hash. `lesaude_dynamics.pdf` (Overleaf build of 16:58) and `raw.log` (16:59) are new user builds; they were read (pymupdf, text only) to measure the overflow and only re-registered. No tex was compiled; no result was added.
+
+**Created**
+- none
+
+**Modified**
+- `sigconf.tex` (user-owned; changed as the task asked): the three title options in the top comment replaced with domain-first ones ("Which Diagnosis Codes Move the ECG? Separating Physiology from Label Provenance"; "Do Diagnosis Code Changes Reflect the Heart or the Hospital?"; "Heart or Hospital? Which Diagnosis Code Changes Leave a Mark on the ECG"); `\title` unchanged. Abstract rewritten in the order the task gave (domain question; label provenance, I50 95% against 18%; the per-code map; representations; the means in one sentence with the semi-synthetic 0.16–0.19 against 0.04; the underpowered check; the implication), 178 words counting macros (was 178), existing macros only; its source comment updated.
+- `sections/01_intro.tex`: paragraph 1 opens with the domain question and says why it matters (`strodthoff2024prospects`; labels inherit the provenance of the encounter that wrote them), the world-model motivation second with the workshop `\TODO`; paragraph 2's last clause replaced by background that does not anticipate the results; the contributions paragraph puts the findings first (label provenance, Section 2; the per-code map with the heart-rate coupling of amplitude changes, Sections 5–6; representations, Section 6.4), then the test and its validation (Sections 4–5); related work gains one sentence on proximal causal inference (`miao2018proxy`, `tchetgen2020proximal`, `shi2020negative`, already in `refs.bib`). 579 words (586 counting macros), was 480.
+- `sections/02_data.tex`: cut 4 of the page fit. "How labels are produced" keeps Figure 2's numbers (I50 95/18, onset odds ratio), the labeling-document sentence and the AUROC paragraph; the adjusted-regression sentence and the paragraph on pool codes, acute codes (R10, R51) and the ICD-9 to ICD-10 switch moved to Appendix A, with a pointer. 931 words (975 counting macros), was 1039.
+- `sections/04_method.tex`: the opening paragraph trimmed to the model equation and one sentence pointing to Section 3 (z's contents kept, since only Section 4 defines them); Proposition 4.1 gains the condition ‖π̂_c − π_c‖₂ = o_p(n^{-1/4}) and "enter only at second order: through their product and, when θ_c ≠ 0, through the squared propensity error"; Section 4.6 states in one sentence that the representation metric was revised after a first look at the selection folds, that b had 2 of 5 positive controls under the first metric, and that its 3 of 5 rest on I44's lower bound of 0.03 (existing `\Encoder*` macros); cut 5: `\input{tables/method_roles}` (Table 1) moved to Appendix D, its pointer kept and now naming the appendix. 1248 words (1285 counting macros), was 1258.
+- `sections/05_validation.tex`: cut 2: Figure 3's caption cut from 163 to 46 words (about 18 to 6 lines; the band's construction moved to Appendix D.3; the old caption kept in a comment); cut 3: Section 5.3's explanation of the oracle's excess rate replaced by one sentence and a pointer to Appendix D.3. 1179 words of text (was 1257), caption excluded.
+- `sections/07_discussion.tex`: cut 1: the third paragraph's sentence restating Section 6.4 removed (kept in a comment). 196 words, was 228.
+- `sections/08_limitations_ethics.tex`: one clause on the selection-fold revision (first metric 2 of 5; 3 of 5 rest on I44's lower bound, 0.03); "rests on their prediction of the next care setting (Section 2) and on the margin". 341 words (350 counting macros), was 313.
+- `appendix/data_details.tex`: new paragraph "Label provenance beyond Figure 2" after the recording-route table, holding the passage moved from Section 2 unchanged in substance, with its source and CLINICIAN comments.
+- `appendix/validation_details.tex`: Table 1 (`\input{tables/method_roles}`) now opens Appendix D; the D.3 band paragraph names the band's real codes and takes the band's range, quartiles, rescaled extent and the figure's construction (seeds, oracle, bootstrap bars, driver) from the old Figure 3 caption; a new D.3 paragraph takes Section 5.3's explanation of the oracle's excess rate (the plan's expectation, CRT against interval, why it alone cannot ground a code, the oracle's interval and the sweep).
+- `appendix/proofs.tex`: the top comment updated (Proposition 4.1 now states the o_p(n^{-1/4}) propensity condition that the proof needs); the proofs are unchanged.
+- `MANIFEST.md`: hashes of the files above; `lesaude_dynamics.pdf` and `raw.log` re-registered.
+
+**Page fit (estimate from the 16:58 build, no compile)**: the main text through Limitations ended about 29 lines into page 9; items 1–9 add about 12 lines, so the cut target was about 47 lines (41 plus 60 words). Cuts 1–4 give about 35 lines, so cut 5 was also applied; all five give about 55. Estimated end of the main text: page 8, right column, about 14 lines above the bottom (±5 lines, float placement); the acknowledgments (about 10 lines) would fit only marginally.
+
+**Deleted**
+- none
+
+**Regenerated**
+- none
+
+**Outside paper/ (non-paper change)**
+- none
