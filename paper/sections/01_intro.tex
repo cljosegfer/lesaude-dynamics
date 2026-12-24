@@ -1,16 +1,40 @@
-% Thesis: in longitudinal ECG data, changes in diagnosis codes are not actions but weak, partially grounded labels whose provenance is confounded with the transition, so world models that treat them as actions credit codes with effects they do not have (TODO: contribution claims follow the C2 decision, plan revisions 17-19).
+% =============================================================================
+% Section 1: Introduction.
+% Thesis: before diagnosis-code changes serve as actions of a world model of the ECG, each must be tested for whether
+% it marks a change in the patient or in how and where the patient was recorded; codes are weak, confounded and only
+% partially grounded, an action-conditioned model fits any association, and a per-code test against two margins
+% gives a map in which few codes are grounded.
+% Every number reuses a \Data*, \Validation*, \Method* or \Findings* macro (no new macro); Figure 1 is
+% figures/fig_problem_dag.pdf, drawn by scripts/make_fig_dag.py.
+% =============================================================================
 \section{Introduction}
 \label{sec:intro}
 
-% Teaser: a single-column float at the top of the introduction. acmart's teaserfigure environment would have to sit
-% before \maketitle in sigconf.tex and always spans the full page width.
 \begin{figure}[t]
 \centering
-\fbox{\parbox[c][4.3cm][c]{0.92\columnwidth}{\centering\texttt{diagram: context -> events and context -> labels}}}
-\caption{The care setting of an encounter affects both which clinical events occur, and with them the ECG, and which diagnosis codes are written, so a code change can travel with an ECG change it did not cause.}
-\Description{Placeholder for a diagram with three nodes: the care context, with one arrow to clinical events, which change the ECG, and one arrow to the diagnosis labels that are written.}
-\label{fig:intro-routes}
+\includegraphics[width=\columnwidth]{figures/fig_problem_dag.pdf}
+\caption{Assumed causal structure of an encounter pair. The context $u$ of the later encounter (dashed: $\mathbf{z}$ records its care setting, not its acuity) changes the ECG through clinical events and decides, through the coding process, whether the onset $a_c$ of the tested code $c$ and the transitions of the no-route codes $\mathcal{A}$ are written; $\mathcal{A}$ reaches $\Delta$ only through $u$, and its transitions enter $x$ as proxies of $u$. The thick path is the one the test looks for: a condition that both changes the ECG and is coded. Through $u$ alone, $a_c$ and $\Delta$ are associated without it.}
+\Description{Diagram of eight boxes joined by arrows. A dashed box on the left, context u (setting, acuity), points to clinical events, which point to ECG change Delta, and to coding process, which points to onset of code c and to no-route codes A. A box condition c has two thick arrows, one to ECG change Delta and one to onset of code c. A box state and covariates x, on the right, points to ECG change Delta and to onset of code c.}
+\label{fig:problem-dag}
 \end{figure}
-% source: diagram to be drawn by the authors (moved from the left panel of fig:data-routes, 2026-12-03); plan §1 (working hypothesis: event route and recording route); gonogo/method_section.tex sec:wm-setting.
-% CLINICIAN: check the caption's claim that the care setting goes both with clinical events, and hence ECG changes, and with which diagnosis codes are written.
+% source: scripts/make_fig_dag.py (no data; the assumptions of Section 3: plan section 1, event route and recording route; gonogo/method_section.tex sec:wm-setting); replaces the placeholder fig:intro-routes (task 13). The tested code's onset is labeled "onset of code c" in the drawing so that no glyph falls below 7 pt.
+% CLINICIAN: the caption's claims that the later encounter's care setting and acuity change the ECG through clinical events and decide which codes are written.
 
+World models learn how actions change a state. In clinical records the available actions are often diagnosis codes, written at the end of an encounter, so a model of how a patient's electrocardiogram (ECG) evolves would condition on code changes. Before it does, one must ask whether a code change marks a change in the patient, seen in the ECG, or a change in how and where the patient was recorded. Our earlier workshop version~\TODO{workshop} treated code changes as actions without this test.
+% source: plan section 1 (motivation); the authors' earlier workshop paper.
+% TODO (authors): cite the earlier workshop version (add its refs.bib entry and replace \TODO{workshop} with \citep{<key>}); confirm whether that workshop was archival (proceedings), which decides how the overlap must be declared at submission.
+
+The answer is not given. Codes are \emph{weak}: written per encounter, they are missing, not negative, outside it. They are \emph{confounded}: the care setting drives both the ECG change and the coding, so heart failure (I50) is absent from \DataRouteHFResolvedED\% of stays in the emergency department without admission that follow an encounter coded with it, against \DataRouteHFResolvedAdm\% of admissions (Figure~\ref{fig:data-routes}). And they are only \emph{partially grounded}: some codes have electrical signatures, most do not. An action-conditioned model fits any association. In our semi-synthetic test, two such baselines flagged \ValidationSemiUCBOne{} and \ValidationSemiUCBTwo{} of the confounded codes without an effect, even at a threshold set with the answer key, against \ValidationSemiUCOurs{} for our estimator at the same kind of threshold.
+% source: sections/02_data.tex, "Transition pairs" (labels missing, not negative, outside an encounter) and "How labels are produced" with fig:data-routes (\DataRouteHFResolvedED / \DataRouteHFResolvedAdm, outputs/gonogo_part1/recording_route.json); sections/02_data.tex, "Code groups" (positive controls with established signatures, ambiguous codes); sections/05_validation.tex sec:validation-semisynthetic (\ValidationSemiUCBOne, \ValidationSemiUCBTwo, \ValidationSemiUCOurs at gamma_mix = 1, each method at its per-draw F1 threshold, outputs/part2/compare/compare.json).
+% CLINICIAN: the care setting drives both the ECG change and the coding; "some codes have electrical signatures, most do not".
+
+We instead estimate one effect per code on the change of interpretable ECG features, with a debiased split-sample statistic and calibrated inference. A code is grounded only if its effect exceeds the residual confounding measured on codes with no route to the ECG, and ungrounded only if an effect at a clinical margin is excluded.
+% source: sections/04_method.tex (sec:method-effects, sec:method-psi, sec:method-inference, sec:method-margin, sec:method-classes).
+
+Our contributions are, first, an encounter-level data construction that exposes label provenance (Section~\ref{sec:data}); second, the grounding test and its validation where the truth is known (Sections~\ref{sec:method} and~\ref{sec:validation}); and third, a per-code map of \MethodMapCodes{} codes on MIMIC-IV-ECG (Sections~\ref{sec:validation} and~\ref{sec:findings}), in which atrial fibrillation and flutter (I48) are grounded under every margin, an effect at the clinical margin is excluded for \FindingsUngrounded{} codes, fluid and electrolyte disorders (E87) are grounded below the clinical thresholds, and the pre-specified check of the margin is reported as it came out, with too little power. Neither a learned embedding nor the ECG-FM foundation model revealed a signature beyond classical measurements (Section~\ref{sec:findings-representations}).
+% source: sections/02_data.tex; sections/04_method.tex; sections/05_validation.tex (sec:validation-latent, sec:validation-semisynthetic; sec:validation-real: the pre-specified check, outcome "too little power"); sections/06_findings.tex (sec:findings-map: \MethodMapCodes codes, \FindingsUngrounded ungrounded, E87 grounded with its interval below eps2; sec:findings-margin: I48 clears every margin of Section 5; sec:findings-representations: h and ECG-FM).
+% CLINICIAN: the short clinical names "atrial fibrillation and flutter" (I48) and "fluid and electrolyte disorders" (E87).
+
+\paragraph{Related work.}
+Joint-embedding predictive architectures learn world models in a representation space, with action-conditioned variants for planning \citep{balestriero2025lejepa,assran2025vjepa2}, and action channels can be designed to reject distractors common to all actions \citep{li2026dueling}; fitted to observational labels, such a channel absorbs whatever travels with them. Machine-learning effect estimation \citep{robinson1988root,nie2021quasi,chernozhukov2018dml} gives effects with valid inference when the confounders are measured. Negative controls detect residual confounding \citep{lipsitch2010negative}, and empirical calibration corrects p-values with them \citep{schuemie2014interpreting}; our margin extends this from p-values to an effect-size margin. Electronic health record data reflect the care processes that produce them \citep{agniel2018biases}. AI-ECG models detect ventricular dysfunction and non-cardiac conditions such as hyperkalemia and anemia \citep{attia2019screening,galloway2019hyperkalemia,kwon2020anemia,strodthoff2024prospects}; their predictions are not evidence that a code's onset moves the ECG.
+% source: refs.bib (li2026dueling, balestriero2025lejepa, robinson1988root, nie2021quasi, chernozhukov2018dml, lipsitch2010negative, galloway2019hyperkalemia, kwon2020anemia, strodthoff2024prospects: verified by the authors; assran2025vjepa2, schuemie2014interpreting, agniel2018biases, attia2019screening: added in task 13, VERIFY). attia2019screening (Nature Medicine 25(1):70-74) detects left ventricular dysfunction, a cardiac condition, hence "ventricular dysfunction and non-cardiac conditions".

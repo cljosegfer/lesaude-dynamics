@@ -6,6 +6,11 @@
 %% The track is single-blind, so author names and affiliations appear in the PDF.
 %% Assembled and compiled in Overleaf only; never compiled in the repository.
 %%
+%% Title options (task 13; \title below is unchanged until the authors choose; at most 12 words each):
+%%   1. Are Diagnosis Codes Actions? Testing Code Changes Against ECG Changes
+%%   2. When Is a Diagnosis Code an Action? A Grounding Test on ECGs
+%%   3. Grounding Diagnosis Codes in the ECG Beyond Residual Confounding
+%%
 %% Commands for TeXCount
 %TC:macro \cite [option:text,text]
 %TC:macro \citep [option:text,text]
@@ -76,15 +81,20 @@
 \renewcommand{\shortauthors}{TODO et al.}
 
 \begin{abstract}
-  TODO: abstract.
+Diagnosis codes are tempting actions for clinical world models, but a code change may mark a change in the patient or only in how and where the patient was recorded. Linked to electrocardiograms (ECGs), codes are weak, confounded by the care setting, which drives both ECG change and coding, and only partially grounded. We estimate one effect per code on interpretable ECG feature changes, with a debiased split-sample statistic and calibrated inference, and compare it with two margins: residual confounding, measured on codes with no route to the ECG, and a clinical margin. In a semi-synthetic test, two action-conditioned baselines flagged \ValidationSemiUCBOne{} and \ValidationSemiUCBTwo{} of confounded codes without an effect, even at an answer-key threshold, against \ValidationSemiUCOurs{} for ours. Of \MethodMapCodes{} codes on MIMIC-IV-ECG, atrial fibrillation and flutter are grounded under every margin, fluid and electrolyte disorders below the clinical thresholds, and an effect at the clinical margin is excluded for \FindingsUngrounded. Neither a learned embedding nor an ECG foundation model revealed signatures beyond classical measurements. Code changes should be tested, not assumed, before they serve as actions.
 \end{abstract}
+%% source (abstract; no new numbers): sections/05_validation.tex sec:validation-semisynthetic (\ValidationSemiUCBOne,
+%% \ValidationSemiUCBTwo, \ValidationSemiUCOurs at gamma_mix = 1); sections/06_findings.tex (\MethodMapCodes codes; I48
+%% grounded under every margin; E87 grounded below eps2; \FindingsUngrounded ungrounded; h and ECG-FM, 6.4);
+%% sections/02_data.tex (weak, confounded, partially grounded codes).
+%% CLINICIAN: "atrial fibrillation and flutter" (I48) and "fluid and electrolyte disorders" (E87) as short names.
 
 %% TODO: CCS concepts from https://dl.acm.org/ccs (required above two pages);
 %% paste the generated CCSXML block and \ccsdesc lines here.
 %%\begin{CCSXML} ... \end{CCSXML}
 %%\ccsdesc[500]{...}
 
-\keywords{TODO}
+\keywords{world models, diagnosis codes, electrocardiogram, causal effect estimation, negative controls, label provenance}
 
 \maketitle
 

@@ -291,3 +291,27 @@ Conflicts: none (every registered hash matched before the task; no unlisted file
 
 **Outside paper/ (non-paper change)**
 - none
+
+## 2026-12-24, task 13: Sections 1 and 3, abstract, title options, keywords, Figure 1
+
+Conflicts: `refs.bib` differed from its registered hash: the authors verified the entries against Google Scholar, replaced `mckeen2024ecgfm` with the published JAMIA Open entry and removed the agent's header comments. Their version was kept as is; the agent only appended the task-13 block below, as the task asked. `raw.log` and `lesaude_dynamics.pdf` (Overleaf build of 16:14) are user-owned and only re-registered; the build shows no error and only the four pre-existing overfull boxes (3.1–3.3pt).
+
+**Created**
+- `scripts/make_fig_dag.py`: draws Figure 1 (matplotlib; graphviz is not installed) to `figures/fig_problem_dag.pdf`: 3.33 × 1.75 in, every glyph 7 pt, TrueType fonts (fonttype 42); no data read. Nodes: context u (dashed), clinical events, condition c, ECG change Δ, coding process, onset of code c, no-route codes A, state and covariates x; the path condition → Δ and condition → onset is drawn thick. The onset node reads "onset of code c" instead of a_c, so that no subscript falls below 7 pt; the caption names a_c.
+- `figures/fig_problem_dag.pdf` (generated, see above).
+
+**Modified**
+- `sections/01_intro.tex`: the stub replaced by the Introduction: motivation and the question, with the earlier workshop version as `\TODO{workshop}` and a comment asking the authors to confirm whether it was archival; why the answer is not given (weak, confounded, partially grounded codes; I50 absent from 95% of ED-only stays against 18% of admissions, Figure 2; baselines 0.16 and 0.19 against 0.04 at γmix = 1); the approach in two sentences; the contributions in one paragraph; one related-work paragraph. 480 words (487 counting macros), cite keys included. Figure 1's placeholder replaced by `figures/fig_problem_dag.pdf` with a new caption and description; its label renamed `fig:intro-routes` → `fig:problem-dag` (never referenced before). No new macro.
+- `sections/03_problem.tex`: the stub replaced by the Problem Setting: notation (encounter pair, t, Δ, x, A, a_c), the causal structure of Figure 1 (u acts on Δ through clinical events and on the codes through the coding process; A as proxies of u, an assumption measured by Section 4.4), the estimand (θ_c, the effect of the recorded episode; ψ_c²), the decision and why a monolithic action-conditioned world model cannot make it. 266 words; no numbers.
+- `sigconf.tex` (user-owned; changed as the task asked): three title options in a comment at the top (`\title` unchanged); the abstract (178 words counting macros, no citations, numbers as existing macros) with a source comment; `\keywords{world models, diagnosis codes, electrocardiogram, causal effect estimation, negative controls, label provenance}`.
+- `refs.bib`: dated block marked VERIFY with `assran2025vjepa2`, `schuemie2014interpreting`, `agniel2018biases`, `attia2019screening`.
+- `MANIFEST.md`: hashes of the files above; new rows; roles of `refs.bib`, `01_intro.tex` and `03_problem.tex` updated; `raw.log` and `lesaude_dynamics.pdf` re-registered.
+
+**Deleted**
+- none
+
+**Regenerated**
+- none
+
+**Outside paper/ (non-paper change)**
+- none

@@ -1,15 +1,6 @@
 % Bibliography of the KDD 2027 paper (paper/sigconf.tex: \bibliography{refs}).
-% Replaced by hand by the authors on 2026-12-22: every entry above the 2026-12-22 additions
-% at the end was checked against Google Scholar (authors, titles, years, volumes, pages).
-% The agent changed formatting only afterwards (braces protecting capitals and acronyms,
-% title-case journal names, accents, spacing) and completed chernozhukov2018dml and
-% robinson1988root as instructed. Entries marked VERIFY were added from memory.
 
-% References used in method_section.tex.
-% Assembled from proceedings/arXiv pages; fields marked "verify" should be
-% checked before submission. Remove any key you already have in your .bib.
-
-% verified from google scholar bibtex w matching label
+% verified from google scholar bibtex
 @article{li2026dueling,
   title={Dueling world models: Advantage-style action channels for common-mode distractor rejection},
   author={Li, Jiazhuo and Fei, Yiming and Zhou, Zhiruo and Hayashi, Heikichi},
@@ -247,15 +238,7 @@
   publisher={Oxford University Press}
 }
 
-% =============================================================================
-% Dataset and platform citations, added 2026-12-03 for sections/02_data.tex.
-% Citation fields follow the "When using this resource, please cite" and
-% "Additionally, please cite the original publication" blocks of each PhysioNet
-% project page (read 2026-12-03; restated, not copied verbatim). Every entry is
-% marked VERIFY: check against the page's "Cite" BibTeX before submission.
-% Versions used: MIMIC-IV-ECG 1.0, MIMIC-IV-ECG-Ext-ICD 1.0.1, MIMIC-IV 2.2,
-% MIMIC-IV-ED 2.2.
-% =============================================================================
+% Dataset and platform citations for sections/02_data.tex.
 
 # copy bibtex button from mimic-iv-ecg 1.0
 @article{gow2023mimicivecg,
@@ -335,7 +318,6 @@
   url = {https://doi.org/10.13026/5ntk-km72}
 }
 
-
 % physionet standard citation from copy bibtex button
 @article{pollard2026physionet, title = {{PhysioNet} as a global platform for biomedical research}, volume = {1}, issn = {3005-0693}, url = {https://doi.org/10.1038/s44360-026-00096-z}, doi = {10.1038/s44360-026-00096-z}, abstract = {Twenty-five years after its first public repository was established, the PhysioNet resource for biomedical and clinical data has enabled tens of thousands of research papers. Further efforts are ongoing to advance secure data sharing, community engagement and scalable research infrastructure.}, number = {8}, journal = {Nature Health}, author = {Pollard, Tom and Moody, Benjamin E. and Lehman, Li-wei H. and Gow, Brian J. and Fernandes, Chrystinne and Xie, Chen and Johnson, Alistair and Mark, Roger G. and Heldt, Thomas}, month = aug, year = {2026}, pages = {792--795},}
 # physionet citation from google scholar bibtex
@@ -349,11 +331,6 @@
   year={2000},
   publisher={Lippincott Williams \& Wilkins}
 }
-
-% =============================================================================
-% Method references added 2026-12-22 (sections/04_method.tex); checked by the
-% authors against Google Scholar on 2026-12-22.
-% =============================================================================
 
 % verified from google scholar bibtex w matching label
 @article{robinson1988root,
@@ -376,14 +353,6 @@
   year={2021},
   publisher={Oxford University Press}
 }
-
-% =============================================================================
-% References added 2026-12-22 in the revision pass (task 6), from memory: VERIFY
-% every field (authors, title, journal, volume, number, pages, year, DOI) against
-% the publisher's page or Google Scholar before submission.
-% =============================================================================
-
-% verified from google scholar bibtex w matching label
 @article{berrett2020conditional,
   title={The conditional permutation test for independence while controlling for confounders},
   author={Berrett, Thomas B and Wang, Yi and Barber, Rina Foygel and Samworth, Richard J},
@@ -413,14 +382,6 @@
   year={2020},
   publisher={Elsevier}
 }
-
-% =============================================================================
-% References added 2026-12-24 (task 9), from the details the authors gave
-% (Paule-Mandel and REML estimators of tau^2, Section 5.4): VERIFY every field
-% against the publisher's page or Google Scholar before submission.
-% =============================================================================
-
-% verified from google scholar bibtex w matching label
 @article{paule1982consensus,
   title={Consensus values and weighting factors},
   author={Paule, Robert C and Mandel, John},
@@ -440,16 +401,52 @@
   year={2005},
   publisher={Sage Publications, Sage CA: Los Angeles, CA}
 }
+@article{mckeen2024ecgfm,
+  title={Ecg-fm: An open electrocardiogram foundation model},
+  author={McKeen, Kaden and Masood, Sameer and Toma, Augustin and Rubin, Barry and Wang, Bo},
+  journal={JAMIA open},
+  volume={8},
+  number={5},
+  pages={ooaf122},
+  year={2025},
+  publisher={Oxford University Press}
+}
 
 % =============================================================================
-% Reference added 2026-12-24 (task 12), from the details the authors gave
-% (ECG-FM, Sections 2 and 6): VERIFY every field, including the full author
-% list ("and others" stands for "et al."), against arXiv or Google Scholar
-% before submission.
+% References added 2026-12-24 (task 13, Section 1 related work), from the
+% details the authors gave: VERIFY every field against the publisher's page or
+% Google Scholar before submission. "and others" stands for authors not given
+% (assran2025vjepa2, attia2019screening).
 % =============================================================================
-@article{mckeen2024ecgfm,
-  title={{ECG-FM}: An Open Electrocardiogram Foundation Model},
-  author={McKeen, Kaden and others},
-  journal={arXiv preprint arXiv:2408.05178},
-  year={2024}
+@article{assran2025vjepa2,
+  title={{V-JEPA} 2: Self-Supervised Video Models Enable Understanding, Prediction and Planning},
+  author={Assran, Mido and others},
+  journal={arXiv preprint arXiv:2506.09985},
+  year={2025}
+}
+@article{schuemie2014interpreting,
+  title={Interpreting observational studies: why empirical calibration is needed to correct p-values},
+  author={Schuemie, Martijn J and Ryan, Patrick B and DuMouchel, William and Suchard, Marc A and Madigan, David},
+  journal={Statistics in Medicine},
+  volume={33},
+  number={2},
+  pages={209--218},
+  year={2014}
+}
+@article{agniel2018biases,
+  title={Biases in electronic health record data due to processes within the healthcare system: retrospective observational study},
+  author={Agniel, Denis and Kohane, Isaac S and Weber, Griffin M},
+  journal={BMJ},
+  volume={361},
+  pages={k1479},
+  year={2018}
+}
+@article{attia2019screening,
+  title={Screening for cardiac contractile dysfunction using an artificial intelligence--enabled electrocardiogram},
+  author={Attia, Zachi I and Kapa, Suraj and Lopez-Jimenez, Francisco and others},
+  journal={Nature Medicine},
+  volume={25},
+  number={1},
+  pages={70--74},
+  year={2019}
 }

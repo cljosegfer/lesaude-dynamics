@@ -1,4 +1,24 @@
-% Thesis: when one unobserved care context drives both the events and the labels (event route and recording route), every prediction-based criterion credits a confounded code without ECG signature with a non-zero effect, so the target must be the controlled direct effect of a code's event on the next representation (long version: gonogo/method_section.tex, sec:wm-setting and sec:wm-failure).
+% =============================================================================
+% Section 3: Problem Setting.
+% Thesis: the care context of the later encounter drives both the ECG change and which codes are written, so a
+% recorded onset can travel with an ECG change it did not cause; the question per code is whether its effect on
+% Delta exceeds what residual confounding produces, and a monolithic action-conditioned world model cannot answer it.
+% Notation for Section 4; the estimator itself is in Section 4 and is not repeated here. Figure 1 (fig:problem-dag)
+% sits in sections/01_intro.tex. No numbers: every result is in Sections 2-6.
+% =============================================================================
 \section{Problem Setting}
 \label{sec:problem}
 
+An encounter pair joins the first ECGs of two consecutive encounters of a patient, indexed so that $t$ is the earlier one (Section~\ref{sec:data}). $\Delta$ is the change of $\mathbf{b}$ over the pair in stable-pair units; $x$ holds the state $(\mathbf{b}_t,\mathbf{m}_t)$, the covariates $\mathbf{z}$ and the transitions of $\mathcal{A}$, the no-route codes outside the validation controls; and $a_c$ marks an onset of the tested code $c$ on its clean subset.
+% source: sections/02_data.tex (encounter pairs, stable-pair units, code groups, clean onsets) and sections/04_method.tex, first paragraph (Delta, x, A, a_c, clean subset; z = log time gap, care setting of both encounters, age, sex and coding systems).
+
+Figure~\ref{fig:problem-dag} shows the structure we assume. The context $u$ of the later encounter, its care setting and acuity, changes the ECG through clinical events and decides through the coding process which codes are written; $\mathbf{z}$ records the setting, not the acuity. An onset of $c$ can therefore travel with $\Delta$ even when its condition leaves the ECG unchanged. The codes of $\mathcal{A}$ are written by the same process and serve as proxies of $u$, with no path to $\Delta$ except through $u$. This is an assumption, and Section~\ref{sec:method-margin} measures the confounding that conditioning on them leaves.
+% source: plan section 1 (working hypothesis: event route and recording route); gonogo/method_section.tex sec:wm-setting (long version); sections/02_data.tex, "How labels are produced" (the setting decides which coding process writes the label; the no-route codes predict an ED-only next encounter); sections/04_method.tex sec:method-margin (the margin measures what conditioning on A leaves).
+% CLINICIAN: the claim that the later encounter's care setting and acuity change the ECG through clinical events and decide which codes are written.
+
+The estimand is $\theta_c$, the overlap-weighted average effect of a recorded onset on $\Delta$ given $x$ (Proposition~\ref{prop:method-target}), and its squared length $\psi_c^2$ in the metric of stable-pair changes (Section~\ref{sec:method-psi}). $\theta_c$ is the effect of the recorded episode, with its diagnosis, treatment and acute state together, not of the disease alone.
+% source: sections/04_method.tex prop:method-target (overlap-weighted average effect) and sec:method-psi (psi_c^2 = theta_c' M theta_c); outputs/codemap/NOTE.md (the label-level reading of an effect).
+% CLINICIAN: theta_c as the effect of the recorded episode (diagnosis, treatment and acute state together), not of the disease.
+
+For each code we decide whether it is \emph{grounded}, with $\psi_c^2$ beyond what residual confounding produces, \emph{ungrounded}, with an effect at a clinical margin excluded, or \emph{inconclusive}, under the error control of Section~\ref{sec:method}. A monolithic action-conditioned world model, which predicts $\Delta$ from $x$ and the label vector, cannot make this decision: its action channel absorbs the association of $a_c$ with $u$ together with any effect, and it carries no test to tell them apart (Section~\ref{sec:validation-semisynthetic} shows the consequence).
+% source: sections/04_method.tex sec:method-classes (classes, BH control, equivalence test; the fourth class, not identifiable, is left to Section 4) and sec:method-margin (prop:method-margin); sections/05_validation.tex sec:validation-semisynthetic (baselines flag confounded codes without an effect at the answer-key threshold); appendix/validation_details.tex D.3 (baselines predict the change from the state and an embedding of the label vector).
