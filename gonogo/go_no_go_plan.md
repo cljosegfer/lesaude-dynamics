@@ -2929,3 +2929,21 @@ Figures and text only; the experiment phase is closed and nothing was re-estimat
 | `outputs/fm/excess/excess.md` | 104–106 | I44 and I45 shares explained by Δm, which includes the imputed PR |
 | This plan | 2720, 2724, 2745, 2748, 2755, 2758 (range 2720–2758) | Revision 20 FM readings of I44 and I95 that cite PR |
 | `outputs/phase05/RECOVERY.md` | 88 | "I44 = PR/QRS duration in m" |
+
+## Correction to the 3e margin check (24 Dec 2026)
+
+Report only. No earlier line is edited.
+
+- **The wrong statement.** The 2026-11-10 margin check ("3e on b: final result", line 1021) names J06's lower bound, −0.012, as the largest among the validation (C1) controls.
+- **The stored values.** `outputs/phase05/9_3e_b/gamma.json` (`tested.<code>.lw.ci95`) gives K21's as the largest:
+
+  | Code | ψ̂² [95% interval] | Rank by lower bound |
+  |---|---|---|
+  | K21 | 0.007 [−0.0096, 0.025] | 1 |
+  | J06 | 0.060 [−0.0121, 0.131] | 2 |
+
+  `tables.md` (lines 33–34) shows both.
+- **The conclusion is unchanged.** No validation control clears (`n_c1_clear` 0).
+- **The task-7 evidence pack** (writing session, 23 Dec) carried the plan's version (J06, −0.012).
+  - The task-8 draft of Section 5 already follows `gamma.json`: K21, −0.010 (`paper/numbers/validation_numbers.tex:143`, `paper/sections/05_validation.tex:67`).
+  - `outputs/phase05/RECOVERY.md:152` also writes "J06 lower −0.012". It is left as written.

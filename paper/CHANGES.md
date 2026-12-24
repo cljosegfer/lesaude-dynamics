@@ -187,3 +187,29 @@ Conflicts: none. `raw.log` differed from its registered hash because the authors
 
 **Outside paper/ (non-paper change)**
 - none
+
+## 2026-12-24, task 9: revision of Section 5
+
+Conflicts: none. `raw.log` differed from its registered hash because the authors copied in a new Overleaf log; it is user-owned and only re-registered. Nothing was compiled; frozen files and outputs were only read. No new statistics: the five new macros are a parsed confidence interval, a share counted from stored per-code rows, and a mean and a count of stored per-code $T$.
+
+**Created**
+- none
+
+**Modified**
+- `sections/05_validation.tex`: (1) 5.4: the reading of the one-control case is said to have been fixed after a partial preview of the rotation and before the final result, and to be the less favorable reading. (2) 5.4: the permutation sentence now says that permuting makes every withheld code's true $\psi^2$ zero, so $Q/\mathrm{df}$ should be about one. (3) 5.4: the plan dates the CRT validation to 2026-11-11 (`crt_validation.json`, 06:09), after a first semi-synthetic run without confounding (05:42) and before any confounded code; the sentence now separates the bias-corrected variance (adopted before any semi-synthetic data) from the CRT (adopted after that run, before any confounded code). (4) 5.4: the validation controls' halves mean $T$ and count above $\hat\Gamma^2$ beside the quarters figures. (5) 5.3: the oracle's CRT rate at twice the nominal level, explained from the plan's rev. 12 caveat and result 3 (label-dependent added noise; Table 2's check had none), with the rate's interval and the sweep's own oracle rate. (6) 5.3, latent paragraph: the latent environment as a worst case for our estimator. (7) 5.3: our estimator's flagged share at $\gamma_{\mathrm{mix}}=0$. (8) Section opening reworded to name the four parts. (10) `\ValidationRecoveryTODO` and its TODO comment removed. (11) Paule--Mandel and REML cited; the NOTE comment replaced by a VERIFY comment. Figure caption and `\Description`: the $\log(1+\gamma)$ axis. 1,136 words (texcount-like; 1,216 with each number macro counted as a word), from 958.
+- `appendix/validation_details.tex`: the onset weights written $e^{\alpha s(x_t)}$ instead of $\exp(\alpha\,\mathrm{score}(x_t))$, for the 24.3pt overfull line of the 2026-12-24 Overleaf build (not in the task list; untested until the next build).
+- `refs.bib`: two entries appended in a dated block, each marked VERIFY: `paule1982consensus`, `viechtbauer2005bias` (task 9, item 11, details as given by the authors).
+- `scripts/make_validation_numbers.py`: new macros `\ValidationDecompOracleLo`, `\ValidationDecompOracleHi`, `\ValidationSweepOracleCRT`, `\ValidationMapHalvesMeanT`, `\ValidationMapHalvesAbove`; the `\ValidationRecoveryTODO` placeholder removed; table row-group headers shortened to "Coverage" and "CRT size" for the 9.3pt overfull table of the same build (not in the task list).
+- `scripts/make_fig_sweep.py`: x axis on a $\log(1+\gamma)$ scale with ticks at 0, 0.5, 1, 2 and 4 (everything drawn at log1p(gamma)); bar dodge and label gaps rescaled to the new axis; the semi-synthetic driver's label runs along its line (horizontal, it crossed the $\gamma=4$ intervals or the real-code band on the new axis). Everything else unchanged.
+- `MANIFEST.md`: hashes of the files above; `raw.log` re-registered.
+
+**Deleted**
+- none
+
+**Regenerated**
+- `numbers/validation_numbers.tex`: 167 macros (163 + 5 − 1), one `\TODO` placeholder (`\ValidationPairedTODO`).
+- `tables/validation_calibration.tex`: shorter row-group headers.
+- `figures/fig_validation_sweep.pdf`: the $\log(1+\gamma)$ axis.
+
+**Outside paper/ (non-paper change)**
+- none

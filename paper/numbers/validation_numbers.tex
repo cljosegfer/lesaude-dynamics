@@ -105,6 +105,9 @@
 \newcommand{\ValidationCenterK}{64}             % gonogo/part2/baseline2.py K_CENTER (actions averaged in the centering term)
 \newcommand{\ValidationDecompNaive}{0.29}         % outputs/part2/semisynth/decompose.json gamma_mix 1, naive (b_t only): UC CRT p < 0.05
 \newcommand{\ValidationDecompZ}{0.10}             % outputs/part2/semisynth/decompose.json gamma_mix 1, z-s: UC CRT p < 0.05
+\newcommand{\ValidationDecompOracleLo}{0.035}      % outputs/part2/semisynth/decompose.json gamma_mix 1, oracle: UC_crt_cp95[0] (Clopper-Pearson, as stored)
+\newcommand{\ValidationDecompOracleHi}{0.227}      % outputs/part2/semisynth/decompose.json gamma_mix 1, oracle: UC_crt_cp95[1]
+\newcommand{\ValidationSweepOracleCRT}{0.06}      % outputs/part2/semisynth/sweep_rows.csv oracle UC at gamma_mix 1: share with p_crt < 0.05 (= sweep.md crt_p_lt_05 0.062; the sweep's own noise draws)
 \newcommand{\ValidationLatUCBOneZero}{0.03}       % outputs/part2/compare/compare.json latent.baseline1_adamw.0.0.UC
 \newcommand{\ValidationLatUCBOneOne}{0.09}        % outputs/part2/compare/compare.json latent.baseline1_adamw.1.0.UC
 \newcommand{\ValidationLatUCBOneTwo}{0.13}        % outputs/part2/compare/compare.json latent.baseline1_adamw.2.0.UC
@@ -160,6 +163,8 @@
 \newcommand{\ValidationMapQuartersMeanT}{0.032}    % outputs/codemap/codemap.json results.<validation control>.primary.T (mean over 11)
 \newcommand{\ValidationMapQuartersAbove}{10}    % outputs/codemap/codemap.json #(primary.T > Gamma2) over the validation controls
 \newcommand{\ValidationMapQuartersLoAbove}{0}  % outputs/codemap/codemap.json #(primary.lo > Gamma2) over the validation controls
+\newcommand{\ValidationMapHalvesMeanT}{0.010}      % outputs/codemap/codemap.json results.<validation control>.pooled.T (mean over 11; halves)
+\newcommand{\ValidationMapHalvesAbove}{4}      % outputs/codemap/codemap.json #(pooled.T > Gamma2) over the validation controls (halves)
 \newcommand{\ValidationMapJZeroSixHalvesLo}{0.0126} % outputs/codemap/codemap.json results.J06.pooled.lo (halves)
 \newcommand{\ValidationMapJZeroSixHalvesQ}{0.088}  % outputs/codemap/codemap.json results.J06.pooled.q (BH within the validation controls)
 \newcommand{\ValidationMapKTwentyOneLo}{0.0044}     % outputs/codemap/codemap.json results.K21.primary.lo (quarters)
@@ -170,4 +175,3 @@
 \newcommand{\ValidationProfileAdmissionN}{162}   % outputs/phase05/9_3e_b/gamma.json by_profile.admission.N
 \newcommand{\ValidationControlsAdmission}{6}   % outputs/phase05/freeze/label_sets.json (SHA-256 c1feffa3) C0.<validation control>.profile == 'admission'
 \newcommand{\ValidationPairedTODO}{\TODO{paired comparison, our test vs.\ each baseline on the same draws}}          % PLACEHOLDER: no output holds a paired comparison (difference in false grounding per draw with a draw-bootstrap CI); it would pair outputs/part2/semisynth/sweep_rows.csv (our estimator) with outputs/part2/baseline{1,2}_adamw/rows_semisynth.csv and outputs/part2/latent_sweep/summary_rows.csv by draw
-\newcommand{\ValidationRecoveryTODO}{\TODO{effect recovery (cosine, $R^2$) of codes with an effect, per method}}        % PLACEHOLDER: plan Section 3.4 'Effect recovery' (R^2 between estimated and injected effect vectors of G codes); not computed by any run: the baselines' flip readouts are stored (delta_obs in outputs/part2/baseline*_adamw/semisynth/*.npz) but our estimator's theta vectors are not (outputs/part2/semisynth/sweep_rows.csv holds T only)
