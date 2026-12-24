@@ -1,4 +1,42 @@
-% Thesis: the assumptions and proofs behind the method's statements (prediction-based criteria fail on confounded codes; identification with negative-control anchors), positioned as standard results.
-\section{Assumptions and Proofs}
+% =============================================================================
+% Appendix E: Proofs of Propositions 4.1-4.4 (prop:method-target, -debiased,
+% -variance, -margin), with the assumptions as stated in Section 4.
+% Thesis: each proposition is a standard result; the proofs fix which
+% assumptions each step uses.
+% Numbers are \Method* macros (numbers/method_numbers.tex). Notation as in
+% sections/04_method.tex: Delta the standardized change, x the conditioning set,
+% a = a_c, pi = pi_c(x), m = m(x), M symmetric positive definite.
+% NOTE (for the authors): the proof of 4.1 shows that, besides the product rate
+% stated in Proposition 4.1, the remainder has a term theta* E[(pi-hat - pi)^2],
+% which is o(n^{-1/2}) if ||pi-hat - pi|| = o_p(n^{-1/4}) (as in [5], Assumption
+% 4.1(e) for the partialling-out score) and vanishes when theta* = 0. Section 4's
+% statement may need that clause; sections/04_method.tex was not edited.
+% =============================================================================
+
+\section{Proofs}
 \label{sec:app-proofs}
 
+\paragraph{Proposition~\ref{prop:method-target}.}
+Write $a=a_c$, $\pi=\pi_c(x)$, $m=m(x)$, and let $\Delta(1)$, $\Delta(0)$ be the potential changes. Because $a$ is binary and independent of $(\Delta(0),\Delta(1))$ given $x$, $\mathrm{E}[\Delta\mid x,a]=\mu(x)+a\,\tau_c(x)$ with $\mu(x)=\mathrm{E}[\Delta(0)\mid x]$ and $\tau_c(x)=\mathrm{E}[\Delta(1)-\Delta(0)\mid x]$; the model of Section~\ref{sec:method} is the case $\tau_c\equiv\theta_c$. Then $m=\mu+\pi\tau_c$, so $\Delta-m=(a-\pi)\tau_c+\varepsilon$ with $\mathrm{E}[\varepsilon\mid x,a]=0$. The estimator of Equation~\eqref{eq:method-theta} sets to zero, coordinatewise, the sample mean of $\phi(\theta;\hat m,\hat\pi)$, where
+\begin{equation*}
+\phi(\theta;m,\pi)=(a-\pi)\big(\Delta-m-\theta(a-\pi)\big).
+\end{equation*}
+Since $\mathrm{E}[a-\pi\mid x]=0$ and $\mathrm{E}[(a-\pi)^2\mid x]=\pi(1-\pi)$, $\mathrm{E}[\phi(\theta;m,\pi)]=\mathrm{E}[\pi(1-\pi)\tau_c]-\theta\,\mathrm{E}[\pi(1-\pi)]$, which is zero at $\theta^*=\mathrm{E}[\pi(1-\pi)\tau_c]/\mathrm{E}[\pi(1-\pi)]$; overlap makes the denominator positive. Along a direction $\xi(x)$, the Gateaux derivative in $m$ is $-\mathrm{E}[(a-\pi)\xi]=-\mathrm{E}\big[\xi\,\mathrm{E}[a-\pi\mid x]\big]=0$; along $\zeta(x)$, the derivative in $\pi$ is $-\mathrm{E}\big[\zeta\,(\Delta-m-\theta(a-\pi))\big]+\theta\,\mathrm{E}[(a-\pi)\zeta]$, and both terms vanish because $\mathrm{E}[\Delta-m\mid x]=\mathrm{E}[a-\pi\mid x]=0$. The score is therefore Neyman-orthogonal. With nuisances $\hat m=m+\delta_m$ and $\hat\pi=\pi+\delta_\pi$ fitted on other folds, the same conditional expectations give
+\begin{equation*}
+\mathrm{E}\big[\phi(\theta^*;\hat m,\hat\pi)\mid\hat m,\hat\pi\big]=\mathrm{E}[\delta_\pi\delta_m]-\theta^*\,\mathrm{E}[\delta_\pi^2],
+\end{equation*}
+which is $o_p(n^{-1/2})$ under the product rate when $\theta^*=0$, and in general when also $\lVert\hat\pi-\pi\rVert_2=o_p(n^{-1/4})$. The score is linear in $\theta$ with Jacobian $-\mathrm{E}[\pi(1-\pi)]\neq0$, so with cross-fitting Theorem~3.1 of \citet{chernozhukov2018dml} makes $\hat\theta_c$ $\sqrt n$-consistent for $\theta^*$ and asymptotically normal. \qed
+
+\paragraph{Proposition~\ref{prop:method-debiased}.}
+Dropping the subscript $c$, write $\hat\theta_A=\theta+e_A$ and $\hat\theta_B=\theta+e_B$ with $e_A$, $e_B$ independent, mean zero, and covariances $V_A$, $V_B$. In $T=(\theta+e_A)^\top M(\theta+e_B)$ the terms linear in $e_A$ or $e_B$ have mean zero, and by independence $\mathrm{E}[e_A^\top Me_B]=\mathrm{E}[e_A]^\top M\,\mathrm{E}[e_B]=0$, so $\mathrm{E}[T]=\theta^\top M\theta=\psi^2$. For a single estimate $\hat\theta=\theta+e$ with covariance $V$, $\mathrm{E}[\hat\theta^\top M\hat\theta]=\theta^\top M\theta+2\theta^\top M\,\mathrm{E}[e]+\mathrm{E}[e^\top Me]$, and $\mathrm{E}[e^\top Me]=\operatorname{tr}(M\,\mathrm{E}[ee^\top])=\operatorname{tr}(MV)$. \qed
+
+\paragraph{Proposition~\ref{prop:method-variance}.}
+Expand $T=\theta^\top M\theta+\theta^\top Me_B+e_A^\top M\theta+e_A^\top Me_B$. The three random terms are uncorrelated: each covariance contains a factor $\mathrm{E}[e_A]$ or $\mathrm{E}[e_B]$ once the other, independent, error is conditioned on. Their variances are $\theta^\top MV_BM\theta$, $\theta^\top MV_AM\theta$ and, conditioning on $e_B$,
+\begin{equation*}
+\mathrm{E}\big[(e_A^\top Me_B)^2\big]=\mathrm{E}\big[e_B^\top MV_AMe_B\big]=\operatorname{tr}(MV_AMV_B)=t,
+\end{equation*}
+which sum to the stated $\operatorname{Var}(T)$. Applying the second identity of Proposition~\ref{prop:method-debiased} with the symmetric matrix $MV_AM$ in place of $M$ gives $\mathrm{E}[\hat\theta_B^\top MV_AM\hat\theta_B]=\theta^\top MV_AM\theta+t$, so each bracket of Equation~\eqref{eq:method-var} is unbiased for its term before truncation, and truncation at zero only raises it. A patient bootstrap that resamples both halves draws $\hat\theta_A+e_A^*$ and $\hat\theta_B+e_B^*$ with independent errors of covariances about $V_A$ and $V_B$; the same expansion around $(\hat\theta_A,\hat\theta_B)$ gives the conditional variance $\hat\theta_B^\top MV_AM\hat\theta_B+\hat\theta_A^\top MV_BM\hat\theta_A+t$, whose expectation at $\theta=0$ is $3t$, against $\operatorname{Var}(T)=t$. Only means, covariances and independence were used; no normality is needed. \qed
+
+\paragraph{Proposition~\ref{prop:method-margin}.}
+Let $r_c=\mathrm{E}[T_c]$ be the residual of a tested code with no effect, the $\psi_c^2$ that residual confounding gives it, drawn from $N(\mu,\tau^2)$ as are those of the withheld codes, and $L_c$ its lower bound. The code can be declared grounded only if $L_c>\hat\Gamma^2$; Benjamini--Hochberg control only removes declarations. Then $\{L_c>\hat\Gamma^2\}\subseteq\{r_c>\hat\Gamma^2\}\cup\{L_c>r_c\}$. For the first event, $\hat\Gamma^2=\hat\mu+\MethodZOneSided\,\hat\tau\to\mu+\MethodZOneSided\,\tau$, the normal model's \MethodMarginLevel{}th percentile, so its probability tends to \MethodMarginErr\%; when $\hat\tau=0$ the margin $\hat\mu+\MethodZOneSided\,\mathrm{SE}(\hat\mu)$ is a one-sided \MethodMarginLevel\% upper bound for $\mu$, with the same limit. The second event is a consistent \MethodCILevel\% interval for $r_c$ lying wholly above it, with probability tending to \MethodCIErrOneSided\%. The union bound gives at most \MethodFalseGroundBound\% asymptotically. \qed
+% source: sections/04_method.tex (statements and assumptions of prop:method-target, -debiased, -variance and -margin; eq:method-theta, eq:method-var with t = tr(M V_A M V_B); the margin mu-hat + 1.645 tau-hat, or mu-hat + 1.645 SE(mu-hat) when tau-hat = 0; the interval T +- 1.96 sqrt(Var)); chernozhukov2018dml, Theorem 3.1 (linear Neyman-orthogonal scores with cross-fitting; Assumption 3.2 bounds the second-order remainder) and Section 4.1 (partially linear model, partialling-out score); gonogo/phase05/psi2.py and gonogo/codemap/codemap.py (grounded: lower bound above the margin and BH q < 0.05). The outline follows the authors' brief of 2026-12-24 (task 14).

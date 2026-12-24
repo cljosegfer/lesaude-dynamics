@@ -315,3 +315,30 @@ Conflicts: `refs.bib` differed from its registered hash: the authors verified th
 
 **Outside paper/ (non-paper change)**
 - none
+
+## 2026-12-24, task 14: Discussion, Limitations and Ethical Considerations, Acknowledgments disclosure, Appendices C and E
+
+Conflicts: `refs.bib` differed from its registered hash again: the authors verified the entries against Google Scholar (full author lists for `assran2025vjepa2` and `attia2019screening`, publisher fields, pages of `agniel2018biases`) and removed the agent's VERIFY header of the task-13 block. Their version was kept untouched and re-registered; no new citation was needed (Appendix E cites `chernozhukov2018dml`). `lesaude_dynamics.pdf` (Overleaf build of 16:33) is user-owned and only re-registered; `raw.log` was unchanged.
+
+**Created**
+- `sections/08_limitations_ethics.tex`: the unnumbered section "Limitations and Ethical Considerations" that the KDD 2027 AI for Sciences call requires, placed after the Discussion, before the acknowledgments, so that it falls in the content pages. Limitations: the margin is not certified (check with too little power; calibrated reading depends on the τ² estimator; validation controls not blind; J06 and fever); power (1 of 5 positive controls grounded, 12 inconclusive codes); the clinical margin sees heart rate and a QRS-width proxy only, amplitudes without absolute scale, I44 and I45's QRS duration, I45 at +9.6 ms against the 10-ms threshold; pre-specification in our own plan, the no-route rule's exploratory origin, inference changed after the check; the no-route codes added nothing beyond z in the semi-synthetic test. Ethics: de-identified data under PhysioNet credentialed access and its data use agreement, aggregates only; retrospective collection with IRB approval and waiver of consent (AUTHORS comment: confirm the wording); one hospital system, its coding practices, the 2015 ICD switch and who reaches an ED-only stay or an admission; not a diagnostic tool; "ungrounded" is not "without consequence for the patient". 313 words (318 counting macros); existing macros only; one CLINICIAN mark.
+- `scripts/make_encoder_numbers.py`: writes `numbers/encoder_numbers.tex` (53 `\Encoder*` macros, no placeholder) from h's run configuration (`runs/runs/20261019/182223/646e2795c834/hparams.yaml`), its exported checkpoint (epoch and parameter counts only), `src/dataset/dataset.py` (folds), `scripts/pretrain.py` (view and segment settings), the installed scheduler's defaults (1% warmup), `outputs/gonogo_part1/h_zeroactions_memorization.json`, `outputs/phase05/{5_diag_g,6_intra_report}` (probe, retrieval), `outputs/phase05/4b_rev8/results.json`, `outputs/phase05/10_0.5a_b/{intra_folds0_9,folds10_19}/results.json` and the analysis plan; stated relations are asserted. Nothing is estimated.
+- `numbers/encoder_numbers.tex` (generated, see above).
+
+**Modified**
+- `sections/07_discussion.tex`: the stub replaced by the Discussion, retitled "Discussion" (was "Discussion, Limitations and Ethics"): what the map means for world models built on codes (test an action before conditioning on it; the protocol's three inputs), the action as the recorded episode (θ_c a total effect; CLINICIAN mark), and representations (ECG-FM's sensitivity without new signatures; the bottleneck is the labels). 227 words (232 counting macros); no new number.
+- `appendix/encoder.tex`: the stub replaced by Appendix C: h's architecture and training, the choice of representation on folds 0–9 (candidates, the pre-specified rule, the sanity rule and when it was set, each candidate's outcome, the metric revision after the references were seen, b's 1 of 5 on folds 10–19), and the two single-recording encoders (targets, retrieval, distance ratios). One table (`tab:app-encoder`). 413 words (450 counting macros), table excluded. The plan's names g and intra appear only in comments.
+- `appendix/proofs.tex`: retitled "Proofs" (label `sec:app-proofs` kept); proofs of Propositions 4.1–4.4 following the authors' outline. The proof of 4.1 states the second-order remainder E[δπ δm] − θ* E[δπ²], so it also needs ‖π̂ − π‖ = o_p(n^{-1/4}) unless θ* = 0; Proposition 4.1 in `sections/04_method.tex` states only the product rate and was not edited (comment at the top of the file). 349 words of prose with three displays, about 0.7 page.
+- `sigconf.tex` (user-owned; changed as the task asked): `\input{numbers/encoder_numbers}` in the preamble; `\input{sections/08_limitations_ethics}` after the Discussion; the inputs of the "Ethics and Privacy Statement" and "Generative AI Usage" sections and their comment line removed; three sentences disclosing generative AI use added to the acknowledgments, with `\TODO` placeholders for the tools, the tasks, data access and compliance with the PhysioNet data use agreement, the sentence that the authors checked every number against the stored outputs and take responsibility for the content, and an AUTHORS comment listing what to confirm. "TODO: funding and thanks." kept.
+- `sections/06_findings.tex`: one sentence: "Section~\ref{sec:discussion} returns to this limit of the clinical margin." → "We return to this limit of the clinical margin among the limitations." (the limit moved to the unnumbered section).
+- `MANIFEST.md`: hashes of the files above; new rows; rows of the deleted files removed; `refs.bib` and `lesaude_dynamics.pdf` re-registered.
+
+**Deleted**
+- `sections/08_ethics_statement.tex` (stub; heading absorbed by `sections/08_limitations_ethics.tex`).
+- `sections/09_genai_usage.tex` (stub; the disclosure moved to the acknowledgments).
+
+**Regenerated**
+- none besides the new `numbers/encoder_numbers.tex`.
+
+**Outside paper/ (non-paper change)**
+- none

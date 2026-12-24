@@ -54,6 +54,7 @@
 \input{numbers/method_numbers}
 \input{numbers/validation_numbers}
 \input{numbers/findings_numbers}
+\input{numbers/encoder_numbers}
 
 %%
 %% end of the preamble, start of the body of the document source.
@@ -105,16 +106,24 @@ Diagnosis codes are tempting actions for clinical world models, but a code chang
 \input{sections/05_validation}
 \input{sections/06_findings}
 \input{sections/07_discussion}
+\input{sections/08_limitations_ethics}
 
 %% The acknowledgments section is defined using the "acks" environment
 %% (and NOT an unnumbered section).
 \begin{acks}
 TODO: funding and thanks.
+We used generative AI tools (\TODO{assistants and models}) for \TODO{tasks, for example analysis code, figures, drafting and revising text, literature search}. \TODO{What data the tools could access, and how compliance with the PhysioNet data use agreement was ensured.} The authors checked every number against the stored outputs and take responsibility for the content of this paper.
 \end{acks}
-
-%% Unnumbered statements required by the template, placed before the references.
-\input{sections/08_ethics_statement}
-\input{sections/09_genai_usage}
+%% AUTHORS: the generative AI disclosure (ACM Policy on Authorship; it replaces the
+%% template's "Generative AI Usage" section, removed 2026-12-24). Confirm and fill in:
+%% (1) which assistants and models were used, with versions; (2) for which tasks
+%% (analysis code, figures, drafting and revising text, literature search, other);
+%% (3) what data the tools could access (code, aggregate outputs, any record-level or
+%% credentialed MIMIC data) and through which service; (4) how the PhysioNet data use
+%% agreement was respected, against PhysioNet's guidance on credentialed data and
+%% online services; (5) that the last sentence is true as written; (6) whether the
+%% KDD 2027 call or ACM asks for the disclosure in the acknowledgments or in a
+%% separate section. The agent names no tool and asserts no compliance.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}

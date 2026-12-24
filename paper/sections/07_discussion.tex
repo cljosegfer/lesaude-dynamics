@@ -1,4 +1,24 @@
-% Thesis: the conclusions are bounded by encounter-level labels from a single health system, an anchor rule whose form was informed by exploratory analyses, and a retrospective design; codes record documentation, not clinical truth, so a "grounded" code is a property of this coding process rather than a clinical claim, and the ethical risks follow from that reading.
-\section{Discussion, Limitations and Ethics}
+% =============================================================================
+% Section 7: Discussion.
+% Thesis: most code onsets are not grounded at clinical scale, so a world model
+% conditioned on them learns provenance with physiology: test an action before
+% conditioning on it, with a protocol that needs only weak labels, no-route proxies
+% and a clinical margin; the action is the recorded episode; the bottleneck is the
+% labels, not the representation.
+% Results only from Sections 2-6 and their macros (no new numbers). Limitations
+% and ethics are in the unnumbered section sections/08_limitations_ethics.tex.
+% Lines marked CLINICIAN need a cardiologist's check.
+% =============================================================================
+
+\section{Discussion}
 \label{sec:discussion}
 
+For world models built on diagnosis codes, the map is a caution. Of the \MethodMapCodes{} codes tested, \FindingsGrounded{} are grounded and only I48's effect lies wholly above the clinical margin. A model conditioned on the other onsets can learn how and where patients were recorded along with their physiology, so an action should be tested before a model conditions on it. The test needs only weak action labels, proxies of the context with no route to the outcome, and a clinical margin on the outcome, so it applies beyond ECGs and diagnosis codes.
+% source: sections/06_findings.tex sec:findings-map (counts of the map on quarters; I48's interval above eps2, E87's below); sections/01_intro.tex (weak, confounded, partially grounded labels); sections/04_method.tex (inputs of the test: labels, the no-route codes A, eps2).
+
+The action we test is the recorded episode, not the disease. An onset comes with the treatment and the acute state of the encounter that records it: E87's onsets may come with acute illness, and the onsets of I48 and J06 raise heart rate. $\theta_c$ is therefore the total effect of the episode a code marks, and a grounded code licenses conditioning on that episode, not the claim that the condition alone moves the ECG.
+% CLINICIAN: check that treatment and acute state (for example rate control in atrial fibrillation, fluids and electrolyte correction in E87, fever or illness in J06) plausibly accompany these onsets, and that reading theta_c as the effect of the recorded episode, not of the disease alone, is clinically sound.
+% source: sections/06_findings.tex sec:findings-map (E87: "Its onsets may come with acute illness, which the design cannot separate from an electrolyte effect") and sec:findings-signatures (I48 raises heart rate by \FindingsIFortyEightHR bpm; J06 by \FindingsJZeroSixHR bpm; fever as a plausible route); sections/03_problem.tex (estimand: the effect of a recorded onset, through the context u).
+
+Richer representations did not change the map. ECG-FM brought \FindingsFMPositive{} of the \MethodPositiveCount{} positive controls above its margin, against \FindingsFMPositiveB{} for $\mathbf{b}$, and no validation control; but each code whose ECG-FM change $\mathbf{b}$ did not explain also moves classical measurements, and $\mathbf{h}$ was never ahead of $\mathbf{b}$. A better encoder raises sensitivity; it cannot remove what travels with a code. We read the bottleneck as the labels, not the representation.
+% source: sections/06_findings.tex sec:findings-representations (ECG-FM: \FindingsFMPositive of 5 positive controls and \FindingsFMValidation of 11 validation controls above its own margin, against \FindingsFMPositiveB and \FindingsFMValidationB on b; the residual hits I44, I48, E87 and I95 each move classical measurements; h never ahead of b in paired comparisons); Appendix C (encoders trained on single recordings).
